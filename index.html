@@ -215,6 +215,7 @@
   .it.tap,.pod{cursor:pointer}
   .months button.fame{color:var(--gold);border-color:rgba(255,195,90,.45)}
   .sched{white-space:pre-line;font-size:15px;line-height:1.45}
+  .shimg{display:block;width:100%;border-radius:16px;margin:12px 0;box-shadow:0 10px 40px rgba(0,0,0,.45)}
   .srch{position:relative;margin-bottom:10px}
   .srch .in{padding:11px 40px 11px 14px;border-radius:999px;font-size:15px}
   .srch button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted);display:none}
@@ -388,6 +389,8 @@ async function boot() {
     renderBanner();
     applyNow(j.now);
     loadStream();
+    const sh = new URLSearchParams(location.search).get('share');   // кнопка «Картинка для сторис» из уведомления бота
+    if (sh) openShare({ code: sh });
   } catch (e) {
     $('now').innerHTML = `<div class="card empty"><div class="ico">📡</div>Не получилось связаться с чартом.<div class="small err" style="margin-top:6px">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="boot()">Повторить</button></div>`;
   }
@@ -658,6 +661,121 @@ function critCard() {
     <div class="list">${m.tracks.slice(0, 10).map(t => `<div class="it"><div class="t"><div class="a">${esc(t.artist)}</div><div class="b">${esc(t.title)}</div><div class="small muted">вы ${fmt(t.my)} · жюри ${fmt(t.jury)}</div></div><div class="r"><b>${t.acc}%</b></div></div>`).join('')}</div></div>`;
 }
 
+/* ===== картинка для сторис ===== */
+function shareMine(i) {
+  const t = S.meR[i]; if (!t) return;
+  openShare(t.mid === 'cur' ? { m:'cur', row:t.row, title:t.rowTitle, artist:t.artist } : { m:t.mid, artist:t.aa || t.artist, title:t.at || t.title });
+}
+async function openShare(arg) {
+  haptic('light');
+  S.shareUrl = null; S.shareCanvas = null;
+  openSheet(`<div class="hd"><div class="title" style="font-size:20px">Картинка для сторис</div><button class="x" onclick="closeSheet()">✕</button></div><div id="shBody"><div class="skel" style="height:420px;margin-top:12px;border-radius:16px"></div></div>`);
+  try {
+    const d = (await api('card', arg)).card;
+    const cv = await drawCard(d);
+    S.shareCanvas = cv; S.shareName = 'noname-chart-' + String(d.artist + '-' + d.title).toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-').slice(0, 50) + '.jpg';
+    const can = canAct(), v = x => TG && TG.isVersionAtLeast && TG.isVersionAtLeast(x);
+    const story = can && TG && TG.shareToStory && v('7.8');
+    if (!$('shBody')) return;
+    $('shBody').innerHTML = `<img class="shimg" src="${cv.toDataURL('image/jpeg', .9)}" alt="">
+      ${story ? '<button class="btn primary wide" id="shStory" onclick="shareStory()">📲 Выложить в сторис</button>' : ''}
+      ${can ? `<button class="btn wide" id="shSave" style="margin-top:8px" onclick="shareSave()">💾 Сохранить картинку</button>` : ''}
+      <div class="small muted" style="margin-top:8px">${can ? 'Или зажмите картинку, чтобы сохранить.' : 'Зажмите картинку, чтобы сохранить. Выложить в сторис можно, открыв приложение из бота.'}</div>`;
+  } catch (e) { if ($('shBody')) $('shBody').innerHTML = `<div class="err small" style="margin-top:12px">${esc(e.message)}</div>`; }
+}
+async function shareUpload() {
+  if (S.shareUrl) return S.shareUrl;
+  const j = await api('story', { b64: S.shareCanvas.toDataURL('image/jpeg', .9).split(',')[1] });
+  S.shareUrl = j.story;
+  return j.story;
+}
+async function shareBtn(id, fn) {
+  const b = $(id); if (!b || b.disabled) return;
+  const t = b.textContent; b.disabled = true; b.textContent = 'Секунду…';
+  try { await fn(await shareUpload()); haptic('ok'); } catch (e) { haptic('err'); toast(e.message, true); }
+  finally { if ($(id)) { b.disabled = false; b.textContent = t; } }
+}
+function shareStory() { shareBtn('shStory', s => TG.shareToStory(s.url, { text: 'Мой трек в НоуНейм Чарте' })); }
+function shareSave() {
+  shareBtn('shSave', s => {
+    if (TG && TG.downloadFile && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0')) TG.downloadFile({ url: s.url, file_name: S.shareName });
+    else openLink(s.url);
+  });
+}
+/** Рисуем 1080×1920: обложка, исполнитель, название, баллы, место и оценки жюри по критериям. */
+async function drawCard(d) {
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  try { await document.fonts.load("80px 'Mazut SP'"); } catch (e) {}
+  const BR = "'Mazut SP','Russo One',sans-serif", SANS = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+  const img = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const cover = await img(d.cover);
+  const lv = getComputedStyle(document.documentElement).getPropertyValue('--logo');
+  const logo = await img((String(lv).match(/url\(["']?(data:[^"')]+)["']?\)/) || [])[1]);
+  const crop = (im, x, y, w, h) => { const s = Math.min(im.width, im.height); c.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, x, y, w, h); };
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  const fit = (t, maxW, px, font, min) => { do { c.font = px + 'px ' + font; if (c.measureText(t).width <= maxW) return px; px -= 4; } while (px > min); c.font = min + 'px ' + font; return min; };
+  const ell = (t, maxW) => { if (c.measureText(t).width <= maxW) return t; while (t && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+  // фон: фирменный градиент + размытая обложка
+  let g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b0c5c'); g.addColorStop(.5, '#150630'); g.addColorStop(1, '#07020f');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (cover) {
+    const sm = document.createElement('canvas'); sm.width = sm.height = 18;   // размытие через уменьшение — работает и на iPhone
+    const s = Math.min(cover.width, cover.height); sm.getContext('2d').drawImage(cover, (cover.width - s) / 2, (cover.height - s) / 2, s, s, 0, 0, 18, 18);
+    c.save(); c.globalAlpha = .6; c.imageSmoothingEnabled = true; c.drawImage(sm, -300, -200, W + 600, W + 600); c.restore();
+  }
+  g = c.createLinearGradient(0, 500, 0, 1450); g.addColorStop(0, 'rgba(21,6,48,0)'); g.addColorStop(1, 'rgba(12,3,28,.96)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // шапка: логотип + название
+  c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.font = '58px ' + BR; const hw = c.measureText('НОУНЕЙМ ЧАРТ').width, lx = (W - (hw + (logo ? 96 : 0))) / 2;
+  if (logo) { c.save(); c.beginPath(); c.arc(lx + 38, 130, 38, 0, 7); c.clip(); c.drawImage(logo, lx, 92, 76, 76); c.restore(); }
+  c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(169,112,255,.8)'; c.shadowBlur = 30; c.fillText('НОУНЕЙМ ЧАРТ', lx + (logo ? 96 : 0), 134); c.shadowBlur = 0;
+  // обложка
+  const cs = 620, cx = (W - cs) / 2, cy = 230;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 60; c.shadowOffsetY = 20; rr(cx, cy, cs, cs, 40); c.fillStyle = '#1a0838'; c.fill(); c.restore();
+  c.save(); rr(cx, cy, cs, cs, 40); c.clip();
+  if (cover) crop(cover, cx, cy, cs, cs);
+  else { const rg = c.createRadialGradient(W / 2, cy + cs / 2, 20, W / 2, cy + cs / 2, cs / 2); rg.addColorStop(0, '#8b45ff'); rg.addColorStop(1, '#1a0838'); c.fillStyle = rg; c.fillRect(cx, cy, cs, cs);
+         if (logo) c.drawImage(logo, W / 2 - 120, cy + cs / 2 - 120, 240, 240); }
+  c.restore();
+  // исполнитель и название
+  c.textAlign = 'center';
+  c.fillStyle = '#c9b6ff'; fit(d.artist, 900, 46, SANS, 30); c.fillText(ell(d.artist, 900), W / 2, 950);
+  c.fillStyle = '#ffffff';
+  let px = fit(d.title, 940, 84, BR, 56), lines = [d.title];
+  if (c.measureText(d.title).width > 940) {
+    const w = d.title.split(/\s+/); let a = '', i = 0;
+    for (; i < w.length; i++) { const tt = (a ? a + ' ' : '') + w[i]; if (c.measureText(tt).width > 940 && a) break; a = tt; }
+    lines = [a, ell(w.slice(i).join(' '), 940)].filter(Boolean);
+  }
+  lines.slice(0, 2).forEach((l, i) => c.fillText(ell(l, 940), W / 2, 1040 + i * (px + 8)));
+  const y0 = lines.length > 1 ? 1040 + px + 8 : 1040;
+  // баллы
+  c.fillStyle = '#ffc35a'; c.shadowColor = 'rgba(255,195,90,.55)'; c.shadowBlur = 40;
+  c.font = '170px ' + BR; c.fillText(d.pts == null ? '—' : String(d.pts), W / 2, y0 + 190); c.shadowBlur = 0;
+  c.fillStyle = '#e8ddff'; c.font = '500 40px ' + SANS;
+  c.fillText('баллов из ' + (d.max || 250) + (d.so != null ? ' · средняя ' + fmt(d.so) : ''), W / 2, y0 + 300);
+  // место
+  const pl = (d.place ? '#' + d.place + (d.total ? ' из ' + d.total : '') + ' · ' : '') + d.label;
+  c.font = '600 42px ' + SANS; const pw = c.measureText(pl).width + 80, py = y0 + 360;
+  rr((W - pw) / 2, py, pw, 80, 40); c.fillStyle = 'rgba(139,69,255,.28)'; c.fill(); c.strokeStyle = 'rgba(185,140,255,.7)'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#ffffff'; c.fillText(pl, W / 2, py + 41);
+  // оценки жюри по критериям
+  const top = py + 130, rows = (d.crit || []).filter(x => x.v != null), rh = Math.min(58, (1830 - top) / Math.max(1, rows.length));
+  rows.forEach((x, i) => {
+    const y = top + i * rh + rh / 2;
+    c.textAlign = 'left'; c.fillStyle = '#b9a6e8'; c.font = '500 36px ' + SANS; c.fillText(x.name, 120, y);
+    rr(470, y - 12, 400, 24, 12); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
+    const bw = Math.max(24, 400 * Math.min(1, x.v / 10)); g = c.createLinearGradient(470, 0, 870, 0); g.addColorStop(0, '#8b45ff'); g.addColorStop(1, '#5fe3c0');
+    rr(470, y - 12, bw, 24, 12); c.fillStyle = g; c.fill();
+    c.textAlign = 'right'; c.fillStyle = '#ffffff'; c.font = '700 38px ' + SANS; c.fillText(fmt(x.v), 960, y);
+  });
+  c.textAlign = 'center'; c.fillStyle = 'rgba(232,221,255,.6)'; c.font = '500 32px ' + SANS;
+  c.fillText('Оценки жюри · @noname_chart_bot', W / 2, 1870);
+  return cv;
+}
+
 /* ===== зал славы ===== */
 const MEDAL = ['🥇', '🥈', '🥉'];
 async function loadFame() {
@@ -720,7 +838,9 @@ async function openTrack(t, x) {
     const d = S.trk[key] || (await api('track', t.id === 'cur' ? { m:'cur', row:x.row, title:x.title } : { m:t.id, artist:x.artist, title:x.title })).track;
     S.trk[key] = d;
     if (S.trkKey !== key || !$('tkBody')) return;
+    S.shareArg = t.id === 'cur' ? { m:'cur', row:x.row, title:x.title, artist:x.artist } : { m:t.id, artist:x.artist, title:x.title };
     $('tkBody').innerHTML = trackPlayer(d.media) + trackScores(d.judges) +
+      (typeof x.pts === 'number' ? '<button class="btn wide" style="margin-top:14px" onclick="openShare(S.shareArg)">🖼 Картинка для сторис</button>' : '') +
       (t.id === 'cur' && t.canVote && x.canVote ? `<button class="btn primary wide" style="margin-top:14px" onclick="rateSheet(${x.row})">${x.myVote ? 'Изменить мою оценку · ' + fmt(avg(x.myVote)) : 'Оценить трек'}</button>` : '');
     bindPlayer(d.media);
     if (d.cover && $('tkbg')) {
@@ -931,7 +1051,8 @@ function renderMe() {
     : t.status === 'rated' ? `<span class="stt ${t.place === 1 ? 'r1' : ''}">${t.place ? '#' + t.place + ' · ' : ''}${esc(t.month)}${t.pts != null ? ' · ' + t.pts + ' б.' : ''}</span>`
     : t.status === 'pop' ? '<span class="stt">♪ Поп · вне чарта</span>' : '<span class="stt">не оценён</span>';
   S.meQ = m.tracks.filter(t => t.status === 'queue' && t.row);
-  $('me').innerHTML = profHead(m.stats) + critCard() + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">✏️ Изменить</button></div>` : ''}</div>`).join('')}</div>
+  S.meR = m.tracks.filter(t => t.status === 'rated' && t.pts != null && t.mid);
+  $('me').innerHTML = profHead(m.stats) + critCard() + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">✏️ Изменить</button></div>` : ''}${S.meR.indexOf(t) >= 0 ? `<div class="r"><button class="btn sm" title="Картинка для сторис" onclick="shareMine(${S.meR.indexOf(t)})">🖼</button></div>` : ''}</div>`).join('')}</div>
       ${S.meQ.length ? '<div class="small muted" style="margin-top:8px">Пока трек ждёт в очереди, его можно поправить или заменить целиком — место в очереди сохранится.</div>' : ''}`
     : `<div class="empty"><div class="ico">🎵</div>Вы ещё не отправляли треки<button class="btn primary" style="margin-top:12px" onclick="go('add')">Отправить первый</button></div>`}</div>`;
 }
@@ -973,13 +1094,17 @@ function mockApi(a, d) {
   if (a === 'vote') return wait({ voted:{ scores:d.scores } });
   if (a === 'submit') return wait({ position:5, total:8 });
   if (a === 'edit') return wait({ saved:{ q:4, code:'AB12' } });
+  if (a === 'card') return wait({ card:{ artist:'PORT', title:'Застывший космос', pts:191, max:250, so:7.6, place:12, total:41, label:'Декабрь 2026',
+    crit:[{ name:'Текст', v:7.3 }, { name:'Музыка', v:8.7 }, { name:'Продакшн', v:6 }, { name:'Оригинальность', v:9 }, { name:'Эмоции', v:7.7 }],
+    cover:'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#8b45ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="120" fill="#140629"/><circle cx="200" cy="200" r="30" fill="#ffc35a"/></svg>') } });
+  if (a === 'story') return wait({ story:{ url:'https://example.com/x.jpg' } });
   if (a === 'stream') return wait({ stream:{ schedule:'Понедельник и четверг — 20:00 МСК\nСуббота — 18:00 МСК', twitch:'https://twitch.tv/example',
     last:{ at:Date.now() - 3 * 864e5, n:4, list:[{ row:3, artist:'Ангел', title:'Animus', pts:227, so:9.5, place:1 }, { row:4, artist:'PORT', title:'Застывший космос', pts:191, so:7.6, place:12 }, { artist:'ONDA ANDAR', title:'wonderland33', pts:'-', so:10, place:null }, { row:6, artist:'Pilly Sauce', title:'нейрослоп', pts:77, so:3.1, place:22 }] } } });
   if (a === 'search') return wait({ search:{ q:d.q, total:3, list:[{ m:'cur', label:'Этот месяц', row:4, artist:'PORT', title:'Застывший космос', place:12, pts:191, so:7.6 }, { m:'cur', label:'Этот месяц', row:23, artist:'PORT', title:'Застывший космос 2', q:4, pts:null, so:null }, { m:'11.26о', label:'Ноябрь 2026', artist:'PORT', title:'Луна', place:7, pts:205, so:8.2 }] } });
   if (a === 'critics') return wait({ critics:{ min:3, rated:4,
     me:{ acc:88, n:5, diff:1.2, place:2, need:0, tracks:[{ row:4, artist:'PORT', title:'Застывший космос', my:8.4, jury:7.6, diff:0.8, acc:92 }, { row:3, artist:'Ангел', title:'Animus', my:9, jury:9.4, diff:0.6, acc:94 }, { row:6, artist:'Pilly Sauce', title:'нейрослоп', my:5, jury:2.1, diff:2.9, acc:71 }] } } });
   if (a === 'me') return wait({ me:{ stats:{ sent:6, rated:4, inQueue:1, podium:2, wins:1, best:{ place:1, month:'Октябрь 2026', artist:'Демо', title:'Первый трек' }, avg:8.4, votes:37, since:Date.parse('2026-03-02') },
-    tracks:[{ artist:'Демо', title:'Новый трек', status:'queue', q:4, row:9, rowTitle:'Новый трек', cur:{ artist:'Демо', title:'Новый трек', desc:'Демка с репетиции' } }, { artist:'Демо', title:'Второй', status:'rated', month:'Этот месяц', place:5, pts:220, so:8.8 },
+    tracks:[{ artist:'Демо', title:'Новый трек', status:'queue', q:4, row:9, rowTitle:'Новый трек', cur:{ artist:'Демо', title:'Новый трек', desc:'Демка с репетиции' } }, { artist:'Демо', title:'Второй', status:'rated', month:'Этот месяц', mid:'cur', row:5, rowTitle:'Второй', place:5, pts:220, so:8.8 },
             { artist:'Демо', title:'Первый трек', status:'rated', month:'Октябрь 2026', place:1, pts:231, so:9.4 }, { artist:'Демо', title:'Поп-эксперимент', status:'pop', month:'Этот месяц' }, { artist:'Демо', title:'Демка', status:'none' }] } });
   return wait({});
 }
