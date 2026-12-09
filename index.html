@@ -106,6 +106,7 @@
   .scores td.e{color:#4b3578}
   .scores tr.vw td.nm{color:var(--teal)}
   .scores tr.avg td{font-weight:400;background:rgba(139,92,246,.28)}
+  .scores tr.avg td.nm{background:none;color:var(--accent-hi)}
   .scores td.so{background:rgba(139,92,246,.15)}
   .twv{position:relative;margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(145,70,255,.25),rgba(63,182,255,.12));border:1px solid rgba(145,70,255,.5);font-size:13px}
 
@@ -211,6 +212,12 @@
   .sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
   .x{width:32px;height:32px;border-radius:50%;background:var(--panel2);color:var(--muted);flex:none}
   .it.tap,.pod{cursor:pointer}
+  .sheet .bd{position:relative}
+  .sheet .bd>*{position:relative;z-index:1}
+  .sheet .bd>.tkbg{position:absolute;z-index:0;left:0;right:0;top:0;height:360px;pointer-events:none;border-radius:22px 22px 0 0;
+    background:center 35%/cover no-repeat;opacity:0;transition:opacity .6s;filter:blur(2px) saturate(1.15);
+    -webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.55) 45%,transparent);mask-image:linear-gradient(#000,rgba(0,0,0,.55) 45%,transparent)}
+  .sheet .bd>.tkbg.on{opacity:.5}
   .it.tap:active,.pod:active{background:rgba(139,92,246,.12)}
   .tkv{display:flex;gap:8px;align-items:center;margin-top:12px}
   .tkv>div:not(.medal){flex:1;background:rgba(10,3,24,.45);border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0}
@@ -529,7 +536,7 @@ async function openTrack(t, x) {
   S.trkKey = key;
   const head = `<div class="hd"><div style="min-width:0"><div class="artist">${esc(x.artist)}</div><div class="title" style="font-size:21px">${esc(x.title)}</div></div><button class="x" onclick="closeSheet()">✕</button></div>
     <div class="tkv"><div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div><div><small>Баллы</small><b>${x.pts == null ? '—' : x.pts}</b></div><div><small>Средняя</small><b>${fmt(x.so)}</b></div><div><small>Месяц</small><b style="font-size:13px">${esc(t.label)}</b></div></div>`;
-  openSheet(head + `<div id="tkBody">${S.trk[key] ? '' : '<div class="skel" style="height:54px;margin-top:14px"></div><div class="skel" style="height:120px"></div>'}</div>`);
+  openSheet('<div class="tkbg" id="tkbg"></div>' + head + `<div id="tkBody">${S.trk[key] ? '' : '<div class="skel" style="height:54px;margin-top:14px"></div><div class="skel" style="height:120px"></div>'}</div>`);
   try {
     const d = S.trk[key] || (await api('track', t.id === 'cur' ? { m:'cur', row:x.row, title:x.title } : { m:t.id, artist:x.artist, title:x.title })).track;
     S.trk[key] = d;
@@ -537,6 +544,11 @@ async function openTrack(t, x) {
     $('tkBody').innerHTML = trackPlayer(d.media) + trackScores(d.judges) +
       (t.id === 'cur' && t.canVote && x.canVote ? `<button class="btn primary wide" style="margin-top:14px" onclick="rateSheet(${x.row})">${x.myVote ? 'Изменить мою оценку · ' + fmt(avg(x.myVote)) : 'Оценить трек'}</button>` : '');
     bindPlayer(d.media);
+    if (d.cover && $('tkbg')) {
+      const im = new Image();
+      im.onload = () => { const bg = $('tkbg'); if (bg && S.trkKey === key) { bg.style.backgroundImage = `url("${d.cover.replace(/"/g, '%22')}")`; bg.classList.add('on'); } };
+      im.src = d.cover;
+    }
   } catch (e) { if ($('tkBody')) $('tkBody').innerHTML = `<div class="err small" style="margin-top:12px">${esc(e.message)}</div>`; }
 }
 function trackPlayer(m) {
@@ -705,7 +717,7 @@ function mockApi(a, d) {
   if (a === 'queue') return wait({ queue });
   if (a === 'top') return wait({ top:{ id:d.m, label:d.m === 'cur' ? 'Этот месяц' : 'Ноябрь 2026', canVote:d.m === 'cur', list:top } });
   if (a === 'cover') return wait({ cover:null });
-  if (a === 'track') return wait({ track:{ type:'Бот ТГ', media:{ kind:'audio', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+  if (a === 'track') return wait({ track:{ type:'Бот ТГ', cover:'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#8b45ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="120" fill="#140629"/><circle cx="200" cy="200" r="30" fill="#ffc35a"/></svg>'), media:{ kind:'audio', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
     judges:[{ name:'Саша', scores:[10,9,10,9,8] }, { name:'Влада', scores:[9,10,9,9,10] }, { name:'Игорь', scores:[10,10,9,8,9] }, { name:'Зрители', viewers:true, scores:[9.2,8.8,9.4,9,9.6] }] } });
   if (a === 'vote') return wait({ voted:{ scores:d.scores } });
   if (a === 'submit') return wait({ position:5, total:8 });
