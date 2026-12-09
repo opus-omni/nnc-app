@@ -214,6 +214,12 @@
   .x{width:32px;height:32px;border-radius:50%;background:var(--panel2);color:var(--muted);flex:none}
   .it.tap,.pod{cursor:pointer}
   .months button.fame{color:var(--gold);border-color:rgba(255,195,90,.45)}
+  .sched{white-space:pre-line;font-size:15px;line-height:1.45}
+  .srch{position:relative;margin-bottom:10px}
+  .srch .in{padding:11px 40px 11px 14px;border-radius:999px;font-size:15px}
+  .srch button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted);display:none}
+  .srch.has button{display:block}
+  #p-top.searching #months,#p-top.searching #top{display:none}
   .months button.fame.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a1300;border-color:transparent}
   .fhero{display:flex;align-items:center;gap:14px;border-color:rgba(255,195,90,.5);background:linear-gradient(135deg,rgba(255,195,90,.2),rgba(139,92,246,.18) 60%,var(--panel))}
   .fhero .cup{font-size:44px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,195,90,.6))}
@@ -277,15 +283,15 @@
   </header>
   <div id="banner"></div>
 
-  <section class="page on" id="p-now"><div id="now"><div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:80%;height:26px"></div><div class="skel"></div></div></div><div id="vote"></div><div id="next"></div></section>
+  <section class="page on" id="p-now"><div id="now"><div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:80%;height:26px"></div><div class="skel"></div></div></div><div id="vote"></div><div id="next"></div><div id="stream"></div></section>
   <section class="page" id="p-queue"><div id="queue"></div></section>
   <section class="page" id="p-add"><div id="add"></div></section>
-  <section class="page" id="p-top"><div class="months" id="months"></div><div id="top"></div></section>
+  <section class="page" id="p-top"><div class="srch" id="srch"><input class="in" id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Поиск по всем месяцам"><button id="sqx" aria-label="Очистить">✕</button></div><div class="months" id="months"></div><div id="top"></div><div id="sres"></div></section>
   <section class="page" id="p-me"><div id="me"></div></section>
 </div>
 
 <nav><div class="in">
-  <button data-tab="now" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>Сейчас</button>
+  <button data-tab="now" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>Стрим</button>
   <button data-tab="queue"><svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M18 14v6m0 0-2.5-2.5M18 20l2.5-2.5"/></svg>Очередь</button>
   <button data-tab="add" class="add"><span class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Отправить</button>
   <button data-tab="top"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Топ</button>
@@ -371,7 +377,7 @@ function go(tab) {
   if (tab === 'top') loadTop(S.month);
   if (tab === 'me') loadMe();
   if (tab === 'add') renderAdd();
-  if (tab === 'now') refreshNow();
+  if (tab === 'now') { refreshNow(); loadStream(); }
 }
 
 /* ===== старт ===== */
@@ -381,6 +387,7 @@ async function boot() {
     S.user = j.user; S.cfg = j.cfg || {}; S.months = j.months; S.queue = j.queue;
     renderBanner();
     applyNow(j.now);
+    loadStream();
   } catch (e) {
     $('now').innerHTML = `<div class="card empty"><div class="ico">📡</div>Не получилось связаться с чартом.<div class="small err" style="margin-top:6px">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="boot()">Повторить</button></div>`;
   }
@@ -413,8 +420,39 @@ async function refreshNow() {
 function applyNow(n) {
   S.now = n;
   const lv = $('live'); lv.className = 'live' + (n.live ? '' : ' off'); lv.textContent = n.live ? 'в эфире' : 'не в эфире';
-  renderNow(); renderVote(); renderNext();
+  renderNow(); renderVote(); renderNext(); renderStream();
 }
+
+/* ===== «Стрим»: расписание, Twitch, итоги прошлого стрима ===== */
+async function loadStream() {
+  if (S.streamAt && Date.now() - S.streamAt < 60000) return;
+  S.streamAt = Date.now();
+  try { const j = await api('stream'); S.stream = j.stream; renderStream(); } catch (e) { S.streamAt = 0; }
+}
+function renderStream() {
+  const s = S.stream;
+  if (!s) { $('stream').innerHTML = ''; return; }
+  const live = !!(S.now && S.now.live);
+  const sch = s.schedule || s.twitch ? `<div class="card"><h2>${live ? '🔴 Стрим идёт прямо сейчас' : '📅 Расписание стримов'}</h2>
+    ${s.schedule ? `<div class="sched">${esc(s.schedule)}</div>` : ''}
+    ${s.twitch ? `<button class="btn ${live ? 'primary' : ''} wide" style="margin-top:${s.schedule ? 12 : 0}px" onclick="openLink(S.stream.twitch)">▶ ${live ? 'Смотреть на Twitch' : 'Канал на Twitch'}</button>` : ''}</div>` : '';
+  const L = s.last;
+  let last = '';
+  if (L && (L.n || L.list.length)) {
+    const num = L.list.filter(x => typeof x.pts === 'number');
+    const best = num.length > 1 ? num.reduce((a, b) => b.pts > a.pts ? b : a) : null;
+    const d = new Date(L.at).toLocaleDateString('ru-RU', { day:'numeric', month:'long' });
+    last = `<div class="card"><h2>Итоги прошлого стрима</h2><div class="small muted" style="margin:-6px 0 10px">${d} · оценили ${L.n} ${plural(L.n, 'трек', 'трека', 'треков')}${L.list.some(x => x.row) ? ' · места — в чарте месяца на сегодня' : ''}</div>
+      ${best ? `<div class="best" style="margin:0 0 10px"><div class="small muted">🏆 Лучший трек стрима</div><div style="font-size:17px;margin-top:2px">${esc(best.artist)} — ${esc(best.title)}</div><div class="small">${best.pts} баллов${best.place ? ' · #' + best.place + ' в месяце' : ''}</div></div>` : ''}
+      ${L.list.length ? `<div class="list">${L.list.map((x, i) => `<div class="it ${x.row ? 'tap' : ''}" data-ls="${i}"><div class="n">${i + 1}</div><div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts === '-' ? 'Поп' : x.pts == null ? '—' : x.pts}</b>${x.place ? '#' + x.place : x.pts === '-' ? 'вне чарта' : ''}</div></div>`).join('')}</div>` : ''}</div>`;
+  }
+  $('stream').innerHTML = sch + last;
+}
+$('stream').addEventListener('click', e => {
+  const el = e.target.closest('[data-ls]'); if (!el || !S.stream || !S.stream.last) return;
+  const x = S.stream.last.list[+el.dataset.ls]; if (!x || !x.row) return;
+  haptic('light'); openTrack({ id:'cur', label:'Этот месяц' }, Object.assign({}, x, { place: x.place || '–', pts: x.pts === '-' ? null : x.pts }));
+});
 function renderNow() {
   const n = S.now, c = n && n.current;
   if (!c) {
@@ -576,6 +614,50 @@ $('top').addEventListener('click', e => {
   if (x) { haptic('light'); openTrack(t, x); }
 });
 
+/* ===== поиск по всем месяцам ===== */
+let sqT = 0;
+$('sq').addEventListener('input', () => { $('srch').classList.toggle('has', !!$('sq').value); clearTimeout(sqT); sqT = setTimeout(doSearch, 400); });
+$('sq').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(sqT); doSearch(); $('sq').blur(); } });
+$('sqx').onclick = () => { $('sq').value = ''; $('srch').classList.remove('has'); doSearch(); };
+async function doSearch() {
+  const q = $('sq').value.trim(), on = q.length >= 2;
+  $('p-top').classList.toggle('searching', on);
+  S.sq = q;
+  if (!on) { $('sres').innerHTML = ''; return; }
+  $('sres').innerHTML = skel(4);
+  try { const j = await api('search', { q }); if (S.sq !== q) return; S.sres = j.search; renderSearch(); }
+  catch (e) { if (S.sq === q) $('sres').innerHTML = errCard(e, 'doSearch()'); }
+}
+function renderSearch() {
+  const r = S.sres, L = r.list;
+  $('sres').innerHTML = `<div class="card"><h2>${L.length ? 'Нашлось ' + r.total + ' ' + plural(r.total, 'трек', 'трека', 'треков') : 'Поиск'}</h2>${r.total > L.length ? `<div class="small muted" style="margin:-6px 0 10px">Показаны первые ${L.length} — уточните запрос</div>` : ''}
+    ${L.length ? `<div class="list">${L.map((x, i) => `<div class="it tap" data-si="${i}">${x.place ? `<div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div>` : `<div class="medal px">${x.q ? '⏳' : '·'}</div>`}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="small muted">${esc(x.label)}${x.q ? ' · в очереди №' + x.q : x.pop ? ' · Поп, вне чарта' : ''}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>${x.so != null ? 'СО ' + fmt(x.so) : ''}</div></div>`).join('')}</div>`
+      : `<div class="empty"><div class="ico">🔍</div>По «${esc(r.q)}» ничего не нашлось</div>`}</div>`;
+}
+$('sres').addEventListener('click', e => {
+  const el = e.target.closest('[data-si]'); if (!el || !S.sres) return;
+  const x = S.sres.list[+el.dataset.si]; if (!x) return;
+  haptic('light'); openTrack({ id:x.m, label:x.label }, Object.assign({}, x, { place: x.place || '–' }));
+});
+
+/* ===== топ-критики: насколько оценки зрителей совпали с жюри ===== */
+const pct = v => fmt(v, Number.isInteger(v) ? 0 : 1) + '%';
+async function fetchCritics() {
+  const j = await api('critics'); S.crit = j.critics;
+  if (S.tab === 'me' && S.me) renderMe();
+  return S.crit;
+}
+function critCard() {
+  const C = S.crit; if (!C) return '';
+  const m = C.me;
+  if (!m) return `<div class="card"><h2>🎯 Я как критик</h2><div class="small muted">Оценивайте треки, пока они звучат на стриме — во вкладке «Стрим» или в боте. Когда жюри выставит оценки, здесь появится, насколько вы с ним совпали, и какое у вас место среди зрителей за месяц.</div></div>`;
+  return `<div class="card"><h2>🎯 Я как критик · этот месяц</h2>
+    <div class="grid" style="margin-top:4px"><div class="st"><b>${pct(m.acc)}</b><small>совпадение с жюри</small></div><div class="st"><b>${m.n}</b><small>${plural(m.n, 'трек', 'трека', 'треков')} сравнено</small></div>
+      <div class="st"><b>${m.place ? '#' + m.place + (m.place === 1 ? ' 👑' : '') : '—'}</b><small>${m.place ? 'место среди ' + C.rated + ' ' + plural(C.rated, 'зрителя', 'зрителей', 'зрителей') : 'ещё ' + m.need + ' ' + plural(m.need, 'трек', 'трека', 'треков') + ' до места'}</small></div></div>
+    <div class="small muted" style="margin:10px 0 6px">В среднем расходитесь с жюри на ${fmt(m.diff, 1)} балла по критерию</div>
+    <div class="list">${m.tracks.slice(0, 10).map(t => `<div class="it"><div class="t"><div class="a">${esc(t.artist)}</div><div class="b">${esc(t.title)}</div><div class="small muted">вы ${fmt(t.my)} · жюри ${fmt(t.jury)}</div></div><div class="r"><b>${t.acc}%</b></div></div>`).join('')}</div></div>`;
+}
+
 /* ===== зал славы ===== */
 const MEDAL = ['🥇', '🥈', '🥉'];
 async function loadFame() {
@@ -700,7 +782,7 @@ $('sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
 function renderAdd(done) {
   if (done) {
     $('add').innerHTML = `<div class="card done"><div class="big">№${done.position}</div><div style="margin-top:10px;font-size:18px">Трек в очереди!</div>
-      <div class="muted small" style="margin-top:6px">Место ${done.position} из ${done.total}. Следите за ним во вкладке «Очередь» — а когда его будут оценивать, он появится в «Сейчас».</div>
+      <div class="muted small" style="margin-top:6px">Место ${done.position} из ${done.total}. Следите за ним во вкладке «Очередь» — а когда его будут оценивать, он появится во вкладке «Стрим».</div>
       <div style="display:grid;gap:8px;margin-top:16px"><button class="btn primary" onclick="go('queue')">Открыть очередь</button><button class="btn" onclick="S.file=null;S.cover=null;renderAdd()">Отправить ещё</button></div></div>`;
     return;
   }
@@ -824,6 +906,7 @@ async function loadMe() {
     $('me').innerHTML = `<div class="card empty"><div class="ico">👤</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Профиль недоступен') : 'Профиль доступен в Telegram — откройте приложение из бота'}</div>`; return;
   }
   if (!S.me) $('me').innerHTML = profHead() + skel(5);
+  fetchCritics().catch(() => {});
   try { const j = await api('me'); S.me = j.me; renderMe(); } catch (e) { if (!S.me) $('me').innerHTML = profHead() + errCard(e, 'loadMe()'); }
 }
 function profHead(st) {
@@ -848,7 +931,7 @@ function renderMe() {
     : t.status === 'rated' ? `<span class="stt ${t.place === 1 ? 'r1' : ''}">${t.place ? '#' + t.place + ' · ' : ''}${esc(t.month)}${t.pts != null ? ' · ' + t.pts + ' б.' : ''}</span>`
     : t.status === 'pop' ? '<span class="stt">♪ Поп · вне чарта</span>' : '<span class="stt">не оценён</span>';
   S.meQ = m.tracks.filter(t => t.status === 'queue' && t.row);
-  $('me').innerHTML = profHead(m.stats) + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">✏️ Изменить</button></div>` : ''}</div>`).join('')}</div>
+  $('me').innerHTML = profHead(m.stats) + critCard() + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">✏️ Изменить</button></div>` : ''}</div>`).join('')}</div>
       ${S.meQ.length ? '<div class="small muted" style="margin-top:8px">Пока трек ждёт в очереди, его можно поправить или заменить целиком — место в очереди сохранится.</div>' : ''}`
     : `<div class="empty"><div class="ico">🎵</div>Вы ещё не отправляли треки<button class="btn primary" style="margin-top:12px" onclick="go('add')">Отправить первый</button></div>`}</div>`;
 }
@@ -890,6 +973,11 @@ function mockApi(a, d) {
   if (a === 'vote') return wait({ voted:{ scores:d.scores } });
   if (a === 'submit') return wait({ position:5, total:8 });
   if (a === 'edit') return wait({ saved:{ q:4, code:'AB12' } });
+  if (a === 'stream') return wait({ stream:{ schedule:'Понедельник и четверг — 20:00 МСК\nСуббота — 18:00 МСК', twitch:'https://twitch.tv/example',
+    last:{ at:Date.now() - 3 * 864e5, n:4, list:[{ row:3, artist:'Ангел', title:'Animus', pts:227, so:9.5, place:1 }, { row:4, artist:'PORT', title:'Застывший космос', pts:191, so:7.6, place:12 }, { artist:'ONDA ANDAR', title:'wonderland33', pts:'-', so:10, place:null }, { row:6, artist:'Pilly Sauce', title:'нейрослоп', pts:77, so:3.1, place:22 }] } } });
+  if (a === 'search') return wait({ search:{ q:d.q, total:3, list:[{ m:'cur', label:'Этот месяц', row:4, artist:'PORT', title:'Застывший космос', place:12, pts:191, so:7.6 }, { m:'cur', label:'Этот месяц', row:23, artist:'PORT', title:'Застывший космос 2', q:4, pts:null, so:null }, { m:'11.26о', label:'Ноябрь 2026', artist:'PORT', title:'Луна', place:7, pts:205, so:8.2 }] } });
+  if (a === 'critics') return wait({ critics:{ min:3, rated:4,
+    me:{ acc:88, n:5, diff:1.2, place:2, need:0, tracks:[{ row:4, artist:'PORT', title:'Застывший космос', my:8.4, jury:7.6, diff:0.8, acc:92 }, { row:3, artist:'Ангел', title:'Animus', my:9, jury:9.4, diff:0.6, acc:94 }, { row:6, artist:'Pilly Sauce', title:'нейрослоп', my:5, jury:2.1, diff:2.9, acc:71 }] } } });
   if (a === 'me') return wait({ me:{ stats:{ sent:6, rated:4, inQueue:1, podium:2, wins:1, best:{ place:1, month:'Октябрь 2026', artist:'Демо', title:'Первый трек' }, avg:8.4, votes:37, since:Date.parse('2026-03-02') },
     tracks:[{ artist:'Демо', title:'Новый трек', status:'queue', q:4, row:9, rowTitle:'Новый трек', cur:{ artist:'Демо', title:'Новый трек', desc:'Демка с репетиции' } }, { artist:'Демо', title:'Второй', status:'rated', month:'Этот месяц', place:5, pts:220, so:8.8 },
             { artist:'Демо', title:'Первый трек', status:'rated', month:'Октябрь 2026', place:1, pts:231, so:9.4 }, { artist:'Демо', title:'Поп-эксперимент', status:'pop', month:'Этот месяц' }, { artist:'Демо', title:'Демка', status:'none' }] } });
