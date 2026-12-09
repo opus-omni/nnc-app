@@ -53,6 +53,7 @@
   .btn:active{transform:scale(.97)}
   .btn.primary{background:linear-gradient(135deg,#8b45ff,#b27dff);color:#fff;border-color:transparent;box-shadow:var(--glow)}
   .btn.wide{width:100%}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:10px;white-space:nowrap}
   .btn:disabled{opacity:.45;box-shadow:none}
   .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;
        background:rgba(139,92,246,.22);border:1px solid rgba(180,140,255,.35);color:var(--accent-hi);white-space:nowrap}
@@ -535,7 +536,7 @@ function renderQueue() {
   const q = S.queue || [];
   const mine = q.filter(t => t.mine);
   const don = mine.length && S.cfg.daMin ? `<div class="card" style="border-color:rgba(255,195,90,.5)"><h2 style="color:var(--gold)">Ваши треки в очереди</h2>
-    ${mine.map(t => `<div class="small" style="margin-bottom:6px">№${t.q} · ${esc(t.artist)} — ${esc(t.title)}${t.code ? ` · код <b style="color:var(--gold)">#${esc(t.code)}</b>` : ''}</div>`).join('')}
+    ${mine.map(t => `<div class="small" style="margin-bottom:6px;display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0">№${t.q} · ${esc(t.artist)} — ${esc(t.title)}${t.code ? ` · код <b style="color:var(--gold)">#${esc(t.code)}</b>` : ''}</span><button class="btn sm" onclick="openEdit({ row:${t.row}, rowTitle:${esc(JSON.stringify(t.title))}, q:${t.q}, cur:{ artist:${esc(JSON.stringify(t.artist))}, title:${esc(JSON.stringify(t.title))} } })">✏️</button></div>`).join('')}
     <div class="small muted" style="margin-top:8px">Чтобы поднять трек, задонатьте от ${S.cfg.daMin} ₽ и напишите в сообщении код трека.</div>
     ${S.cfg.donate ? `<button class="btn wide" style="margin-top:10px" onclick="openLink('${esc(S.cfg.donate)}')">★ Поднять трек донатом</button>` : ''}</div>` : '';
   $('queue').innerHTML = don + `<div class="card"><h2>В очереди · ${q.length} ${plural(q.length, 'трек', 'трека', 'треков')}</h2>
@@ -758,6 +759,65 @@ async function submit() {
   finally { clearInterval(tick); S.sending = false; }
 }
 
+/* ===== замена своего трека в очереди ===== */
+function openEdit(t) {
+  if (!t) return;
+  S.ed = { t, mode: 'keep', file: null, cover: null };
+  const c = t.cur || {};
+  openSheet(`<div class="hd"><div><div class="small muted">Трек в очереди · №${t.q || '—'}</div><div style="font-size:18px;margin-top:2px">Изменить трек</div></div><button class="btn sm" onclick="closeSheet()">✕</button></div>
+    <label class="f"><span>Исполнитель</span><input class="in" id="eA" maxlength="100" autocomplete="off" value="${esc(c.artist || '')}"></label>
+    <label class="f"><span>Название трека</span><input class="in" id="eT" maxlength="100" autocomplete="off" value="${esc(c.title || '')}"></label>
+    <div class="small muted" style="margin:10px 0 6px">Аудио</div>
+    <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-em="keep" class="on">Оставить</button><button data-em="file">🎵 Новый файл</button><button data-em="link">🔗 Ссылка</button></div>
+    <div id="eSrc"></div>
+    <label class="f" style="margin-top:12px"><span>Пара слов о треке</span><textarea class="in" id="eD" maxlength="600">${esc(c.desc || '')}</textarea></label>
+    <div class="drop" id="eCv" style="border-color:var(--line)"><div class="ic">🖼</div><div style="flex:1;min-width:0"><div id="eCvName">Новая обложка (необязательно)</div><div class="small muted">JPG или PNG — заменит прежнюю на стриме</div></div></div>
+    <input type="file" id="eCvIn" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="prog" id="eProg"><i></i></div>
+    <button class="btn primary wide" id="eSave" style="margin-top:14px">Сохранить</button>
+    <div class="small muted" style="margin-top:10px">Место в очереди и статус (ДОНАТ, «За баллы») сохранятся. Если поменяете трек или название — у него будет новый код для доната.</div>`);
+  $('sheetBd').querySelectorAll('[data-em]').forEach(b => b.onclick = () => { S.ed.mode = b.dataset.em; haptic('light'); $('sheetBd').querySelectorAll('[data-em]').forEach(x => x.classList.toggle('on', x === b)); editSrc(); });
+  $('eCv').onclick = () => $('eCvIn').click();
+  $('eCvIn').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 5 * 1048576) { toast('Обложка больше 5 МБ', true); return; } S.ed.cover = f; $('eCvName').textContent = f.name; $('eCv').classList.add('ok'); };
+  $('eSave').onclick = saveEdit;
+  editSrc();
+}
+function editSrc() {
+  const mb = S.cfg.uploadMb || 25, e = S.ed;
+  $('eSrc').innerHTML = e.mode === 'keep' ? '<div class="small muted">Файл или ссылка остаются прежними.</div>'
+    : e.mode === 'file'
+    ? `<div class="drop ${e.file ? 'ok' : ''}" id="eDrop"><div class="ic">${e.file ? '✓' : '⬆'}</div><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.file ? esc(e.file.name) : 'Выбрать аудиофайл'}</div><div class="small muted">${e.file ? (e.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : 'до ' + mb + ' МБ'}</div></div></div><input type="file" id="eIn" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>`
+    : `<label class="f" style="margin:0"><span>Ссылка: SoundCloud, Яндекс Музыка, Google Диск…</span><input class="in" id="eL" inputmode="url" placeholder="https://"></label>`;
+  if (e.mode === 'file') {
+    $('eDrop').onclick = () => $('eIn').click();
+    $('eIn').onchange = ev => { const f = ev.target.files[0]; if (!f) return; if (f.size > mb * 1048576) { toast('Файл больше ' + mb + ' МБ — пришлите ссылку', true); return; } e.file = f; haptic('light'); editSrc(); };
+  }
+}
+async function saveEdit() {
+  const e = S.ed; if (!e || e.busy) return;
+  const artist = $('eA').value.trim(), title = $('eT').value.trim(), desc = $('eD').value.trim();
+  const link = e.mode === 'link' ? ($('eL').value || '').trim() : '';
+  if (!artist || !title) { toast('Заполните исполнителя и название', true); haptic('err'); return; }
+  if (e.mode === 'file' && !e.file) { toast('Выберите аудиофайл', true); haptic('err'); return; }
+  if (e.mode === 'link' && !/^https?:\/\/\S+$/i.test(link)) { toast('Вставьте ссылку, начиная с https://', true); haptic('err'); return; }
+  e.busy = true;
+  const btn = $('eSave'), pr = $('eProg'), bar = pr.querySelector('i');
+  btn.disabled = true; btn.textContent = 'Сохраняю…'; pr.style.display = 'block'; bar.style.width = '15%';
+  const tick = setInterval(() => { const w = parseFloat(bar.style.width); if (w < 90) bar.style.width = (w + (90 - w) * 0.08) + '%'; }, 400);
+  try {
+    const data = { row: e.t.row, title: e.t.rowTitle, artist, newTitle: title, desc, link };
+    if (e.mode === 'file') data.file = { name: e.file.name, mime: e.file.type, b64: await b64(e.file) };
+    if (e.cover) data.cover = { name: e.cover.name, mime: e.cover.type, b64: await b64(e.cover) };
+    const j = await api('edit', data);
+    bar.style.width = '100%'; haptic('ok');
+    closeSheet();
+    toast('Сохранено' + (j.saved && j.saved.q ? ' — трек по-прежнему №' + j.saved.q : ''));
+    S.me = null; S.queue = null; S.covers = {};
+    if (S.tab === 'me') loadMe(); else loadQueue(true);
+  } catch (err) { haptic('err'); toast(err.message, true); btn.disabled = false; btn.textContent = 'Сохранить'; pr.style.display = 'none'; }
+  finally { clearInterval(tick); e.busy = false; }
+}
+
 /* ===== профиль ===== */
 async function loadMe() {
   if (!canAct()) {
@@ -787,7 +847,9 @@ function renderMe() {
     : t.status === 'queue' ? `<span class="stt q">в очереди · №${t.q}</span>`
     : t.status === 'rated' ? `<span class="stt ${t.place === 1 ? 'r1' : ''}">${t.place ? '#' + t.place + ' · ' : ''}${esc(t.month)}${t.pts != null ? ' · ' + t.pts + ' б.' : ''}</span>`
     : t.status === 'pop' ? '<span class="stt">♪ Поп · вне чарта</span>' : '<span class="stt">не оценён</span>';
-  $('me').innerHTML = profHead(m.stats) + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.artist)}</div><div class="b">${esc(t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}</div>`).join('')}</div>`
+  S.meQ = m.tracks.filter(t => t.status === 'queue' && t.row);
+  $('me').innerHTML = profHead(m.stats) + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">✏️ Изменить</button></div>` : ''}</div>`).join('')}</div>
+      ${S.meQ.length ? '<div class="small muted" style="margin-top:8px">Пока трек ждёт в очереди, его можно поправить или заменить целиком — место в очереди сохранится.</div>' : ''}`
     : `<div class="empty"><div class="ico">🎵</div>Вы ещё не отправляли треки<button class="btn primary" style="margin-top:12px" onclick="go('add')">Отправить первый</button></div>`}</div>`;
 }
 
@@ -827,8 +889,9 @@ function mockApi(a, d) {
     judges:[{ name:'Саша', scores:[10,9,10,9,8] }, { name:'Влада', scores:[9,10,9,9,10] }, { name:'Игорь', scores:[10,10,9,8,9] }, { name:'Зрители', viewers:true, scores:[9.2,8.8,9.4,9,9.6] }] } });
   if (a === 'vote') return wait({ voted:{ scores:d.scores } });
   if (a === 'submit') return wait({ position:5, total:8 });
+  if (a === 'edit') return wait({ saved:{ q:4, code:'AB12' } });
   if (a === 'me') return wait({ me:{ stats:{ sent:6, rated:4, inQueue:1, podium:2, wins:1, best:{ place:1, month:'Октябрь 2026', artist:'Демо', title:'Первый трек' }, avg:8.4, votes:37, since:Date.parse('2026-03-02') },
-    tracks:[{ artist:'Демо', title:'Новый трек', status:'queue', q:4 }, { artist:'Демо', title:'Второй', status:'rated', month:'Этот месяц', place:5, pts:220, so:8.8 },
+    tracks:[{ artist:'Демо', title:'Новый трек', status:'queue', q:4, row:9, rowTitle:'Новый трек', cur:{ artist:'Демо', title:'Новый трек', desc:'Демка с репетиции' } }, { artist:'Демо', title:'Второй', status:'rated', month:'Этот месяц', place:5, pts:220, so:8.8 },
             { artist:'Демо', title:'Первый трек', status:'rated', month:'Октябрь 2026', place:1, pts:231, so:9.4 }, { artist:'Демо', title:'Поп-эксперимент', status:'pop', month:'Этот месяц' }, { artist:'Демо', title:'Демка', status:'none' }] } });
   return wait({});
 }
