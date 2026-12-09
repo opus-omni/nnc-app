@@ -581,7 +581,7 @@ function renderFame() {
     <div class="list">${show.map((a, i) => `<div class="it tap fa ${S.fameOpen === i ? 'open' : ''}" data-fa="${i}">
       <div class="medal ${a.rank <= 3 ? 'p' + a.rank : 'px'}">${a.rank}</div>
       <div class="t"><div class="b">${esc(a.name)}</div><div class="a">${a.tracks.length} ${plural(a.tracks.length, 'раз', 'раза', 'раз')} в топ-3 · последний — ${esc(a.tracks[0].month)}</div></div>${mset(a.m)}</div>
-      ${S.fameOpen === i ? `<div class="fx">${a.tracks.map((t, k) => `<div class="fxr" data-fat="${i}:${k}"><span class="mc m${t.place}">${MEDAL[t.place - 1]}</span><div class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.month)}${t.artist !== a.name ? ' · ' + esc(t.artist) : ''}</div></div><div class="r"><b>${t.pts == null ? '—' : t.pts}</b></div></div>`).join('')}</div>` : ''}`).join('')}</div>
+      ${S.fameOpen === i ? `<div class="fx">${a.aka && a.aka.length ? `<div class="small muted" style="padding:4px 0 2px">Также как: ${a.aka.map(esc).join(', ')}</div>` : ''}${a.tracks.map((t, k) => `<div class="fxr" data-fat="${i}:${k}"><span class="mc m${t.place}">${MEDAL[t.place - 1]}</span><div class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.month)}${t.artist !== a.name ? ' · ' + esc(t.artist) : ''}</div></div><div class="r"><b>${t.pts == null ? '—' : t.pts}</b></div></div>`).join('')}</div>` : ''}`).join('')}</div>
     ${A.length > show.length ? `<button class="btn wide" style="margin-top:10px" data-fall="1">Показать всех · ${A.length}</button>` : ''}</div>`;
   const months = `<div class="card"><h2>Победители месяцев</h2>${M.map((m, i) => {
     const g = m.top.find(t => t.place === 1) || m.top[0];
