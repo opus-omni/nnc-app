@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>НоуНейм Чарт</title>
+<meta name="theme-color" content="#0b0416">
+<link rel="icon" href="https://5f30adfc-0cf9-4f93-b159-6e2488e0a92b.selstorage.ru/cp_upload/static/493147/444dd158-nnc-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style id="assets"></style>
+<style>
+  :root{
+    --bg:#0b0416; --panel:rgba(26,10,56,.86); --panel2:#24104c; --line:#3a1d6e;
+    --text:#f4efff; --muted:#a897cf; --accent:#a970ff; --accent-hi:#c6a2ff; --ink:#140629;
+    --warn:#ff5f7e; --ok:#6ef0b0; --teal:#5fe3c0; --gold:#ffc35a;
+    --glow:0 0 0 1px rgba(169,112,255,.55),0 6px 22px -6px rgba(145,70,255,.75);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;color:var(--text);font:15px/1.4 'Russo One',system-ui,sans-serif;font-synthesis:none}
+  body{background:radial-gradient(900px 500px at 0% -10%,#3b0f86 0%,transparent 60%),
+                  radial-gradient(700px 420px at 110% 10%,#2a0a63 0%,transparent 55%),var(--bg);
+       background-attachment:fixed;min-height:100vh;overflow-x:hidden}
+  .pattern{position:fixed;inset:-20%;z-index:0;pointer-events:none;transform:rotate(-8deg);opacity:.06;
+           font-family:'Mazut SP','Russo One',sans-serif;font-size:40px;line-height:1.25;color:#b98cff;word-spacing:14px;overflow:hidden}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none;padding:0}
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:12px 16px calc(96px + var(--safe-b))}
+
+  /* шапка */
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
+  .logo{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo .disc{width:38px;height:38px;flex:none;border-radius:50%;background:var(--logo,radial-gradient(circle,#c6a2ff 0 16%,#1a0838 17% 100%)) center/contain no-repeat;
+              filter:drop-shadow(0 0 10px rgba(145,70,255,.55));animation:spin 9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .logo .w{font-family:'Mazut SP','Russo One',sans-serif;font-size:24px;letter-spacing:.02em;line-height:1;text-shadow:0 0 18px rgba(169,112,255,.6);white-space:nowrap}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;
+        background:rgba(255,95,126,.14);color:#ff9fb2;border:1px solid rgba(255,95,126,.45);white-space:nowrap}
+  .live::before{content:'';width:7px;height:7px;border-radius:50%;background:#ff5f7e;box-shadow:0 0 8px #ff5f7e;animation:blink 1.4s infinite}
+  .live.off{background:var(--panel2);color:var(--muted);border-color:var(--line)}
+  .live.off::before{background:var(--muted);box-shadow:none;animation:none}
+  @keyframes blink{50%{opacity:.3}}
+
+  /* общие блоки */
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px);overflow:hidden}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.12em;color:var(--accent-hi);margin:0 0 12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+       padding:11px 16px;text-decoration:none;color:var(--text);transition:transform .08s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,#8b45ff,#b27dff);color:#fff;border-color:transparent;box-shadow:var(--glow)}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.45;box-shadow:none}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;
+       background:rgba(139,92,246,.22);border:1px solid rgba(180,140,255,.35);color:var(--accent-hi);white-space:nowrap}
+  .tag.dn{background:linear-gradient(135deg,#ffe08a,#ffb347 55%,#ff8a3d);color:#2a1300;border-color:transparent}
+  .tag.tw{background:linear-gradient(135deg,#9146ff,#5b6cff 55%,#3fb6ff);color:#fff;border-color:transparent}
+  .tag.cp{background:linear-gradient(135deg,#2dd4bf,#38bdf8 55%,#a855f7);color:#04121a;border-color:transparent}
+  .tag.pp{background:linear-gradient(135deg,#ff4fa3,#ff7ad1 50%,#ffd23f);color:#2a0618;border-color:transparent}
+  .tag.mine{background:rgba(95,227,192,.15);color:var(--teal);border-color:rgba(95,227,192,.45)}
+  .empty{text-align:center;padding:26px 10px;color:var(--muted)}
+  .empty .ico{font-size:40px;margin-bottom:8px;filter:grayscale(.2)}
+  .err{color:var(--warn)}
+  .skel{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--panel2),#33186a,var(--panel2));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
+  @keyframes sk{to{background-position:-200% 0}}
+
+  /* «Сейчас» */
+  .now{border-color:rgba(169,112,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 2.4em -.4em rgba(145,70,255,.6)}
+  .now .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(20em 10em at 0% 0%,rgba(139,92,246,.35),transparent 65%),radial-gradient(16em 12em at 100% 100%,rgba(110,40,255,.3),transparent 70%)}
+  .now.t-dn{border-color:#ffb347}.now.t-dn .glow{background:radial-gradient(20em 10em at 0% 0%,rgba(255,180,70,.3),transparent 65%),radial-gradient(16em 12em at 100% 100%,rgba(255,120,60,.22),transparent 70%)}
+  .now.t-tw{border-color:#5b6cff}.now.t-tw .glow{background:radial-gradient(20em 10em at 0% 0%,rgba(80,140,255,.32),transparent 65%),radial-gradient(16em 12em at 100% 100%,rgba(145,70,255,.3),transparent 70%)}
+  .now.t-cp{border-color:rgba(80,230,205,.7)}.now.t-cp .glow{background:radial-gradient(20em 10em at 0% 0%,rgba(40,220,190,.3),transparent 65%),radial-gradient(16em 12em at 100% 100%,rgba(150,80,255,.3),transparent 70%)}
+  .now.t-pp{border-color:#ff7ad1}.now.t-pp .glow{background:radial-gradient(20em 10em at 0% 0%,rgba(255,80,170,.3),transparent 65%),radial-gradient(16em 12em at 100% 100%,rgba(255,210,63,.18),transparent 70%)}
+  .nowtop{position:relative;display:flex;gap:14px;align-items:center}
+  .vinyl{position:relative;width:96px;height:96px;flex:none}
+  .vinyl .rec{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#140629 0 2px,#1f0c40 2px 4px);box-shadow:0 8px 22px -6px rgba(0,0,0,.8);animation:spin 4s linear infinite}
+  .vinyl .rec::after{content:'';position:absolute;inset:34%;border-radius:50%;background:var(--logo,#a970ff) center/cover no-repeat,#a970ff}
+  .vinyl .sl{position:absolute;inset:0;border-radius:14px;background:center/cover no-repeat;box-shadow:0 10px 26px -8px rgba(0,0,0,.9);opacity:0;transition:opacity .5s}
+  .vinyl.has .rec{left:22%;right:-22%}
+  .vinyl.has .sl{opacity:1}
+  .nowinfo{min-width:0;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .artist{color:var(--muted);font-size:14px}
+  .title{font-size:24px;line-height:1.1;word-break:break-word;margin-top:2px}
+  .sub{margin-top:6px;font-size:12px;color:var(--muted)}
+  .meta{position:relative;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:16px}
+  .ring{position:relative;width:92px;height:92px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:8}
+  .ring .bg{stroke:rgba(255,255,255,.08)}
+  .ring .fg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+  .ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+  .ring .v b{font-size:24px;display:block}
+  .ring .v small{font-size:10px;color:var(--muted)}
+  .kv{display:flex;flex-wrap:wrap;gap:8px}
+  .kv div{background:rgba(10,3,24,.45);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:76px}
+  .kv small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .kv b{font-size:18px;font-weight:400}
+  .scores{position:relative;width:100%;border-collapse:separate;border-spacing:3px;margin-top:14px;font-size:13px}
+  .scores th{font-weight:400;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:2px}
+  .scores td{text-align:center;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.04);font-variant-numeric:tabular-nums}
+  .scores td.nm{text-align:left;background:none;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis;padding-left:0}
+  .scores td.e{color:#4b3578}
+  .scores tr.vw td.nm{color:var(--teal)}
+  .scores tr.avg td{font-weight:400;background:rgba(139,92,246,.28)}
+  .scores td.so{background:rgba(139,92,246,.15)}
+  .twv{position:relative;margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(145,70,255,.25),rgba(63,182,255,.12));border:1px solid rgba(145,70,255,.5);font-size:13px}
+
+  /* оценка зрителя */
+  .vote h2{display:flex;justify-content:space-between;align-items:center}
+  .crit{padding:10px 0;border-top:1px solid var(--line)}
+  .crit:first-of-type{border-top:0}
+  .crit-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+  .crit-h .h{font-size:11px;color:var(--muted)}
+  .crit-h b{font-weight:400;color:var(--accent-hi);font-size:18px;min-width:2ch;text-align:right}
+  .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+  .scale button{height:38px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:14px;transition:transform .08s}
+  .scale button:active{transform:scale(.92)}
+  .scale button.lte{background:#35196b;border-color:#4a2690}
+  .scale button.on{background:linear-gradient(135deg,#8b45ff,#c08dff);color:#fff;border-color:transparent;box-shadow:var(--glow)}
+  .myv{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .myv b{font-size:26px;font-weight:400;color:var(--accent-hi)}
+
+  /* списки */
+  .list .it{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid rgba(58,29,110,.7)}
+  .list .it:first-child{border-top:0}
+  .it .n{width:2.4ch;text-align:right;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+  .it .t{flex:1;min-width:0}
+  .it .t .a{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .it .t .b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .it .r{flex:none;text-align:right;font-size:12px;color:var(--muted)}
+  .it .r b{display:block;font-size:17px;font-weight:400;color:var(--text)}
+  .it.mine{margin:0 -8px;padding-left:12px;padding-right:12px;border-radius:12px;background:linear-gradient(90deg,rgba(95,227,192,.14),rgba(95,227,192,.02));box-shadow:inset 3px 0 0 var(--teal)}
+  .it.dn .n{color:var(--gold)}
+  .medal{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#1a0b00}
+  .medal.p1{background:radial-gradient(circle at 30% 30%,#fff3b0,#ffc35a 55%,#c98a1e);box-shadow:0 0 14px rgba(255,195,90,.6)}
+  .medal.p2{background:radial-gradient(circle at 30% 30%,#ffffff,#cfd6e6 55%,#8d97ab)}
+  .medal.p3{background:radial-gradient(circle at 30% 30%,#ffd9b8,#d98b4f 55%,#8f4f22)}
+  .medal.px{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .rate{font-size:12px;padding:6px 10px;border-radius:10px;border:1px solid var(--accent);color:var(--accent-hi);background:rgba(139,92,246,.12)}
+  .rate.done{border-color:var(--line);color:var(--muted);background:none}
+  .months{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 6px;scrollbar-width:none}
+  .months::-webkit-scrollbar{display:none}
+  .months button{flex:none;padding:8px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:13px;white-space:nowrap}
+  .months button.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin-bottom:14px}
+  .pod{text-align:center;padding:12px 8px;border-radius:16px;background:var(--panel);border:1px solid var(--line);min-width:0}
+  .pod .medal{margin:0 auto 8px;width:38px;height:38px;font-size:16px}
+  .pod .a{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod .b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod .p{margin-top:6px;font-size:20px;color:var(--accent-hi)}
+  .pod.p1{padding-top:22px;border-color:rgba(255,195,90,.6);background:linear-gradient(180deg,rgba(255,195,90,.16),var(--panel) 70%)}
+  .pod.mine{box-shadow:inset 0 0 0 2px var(--teal)}
+
+  /* профиль */
+  .prof{display:flex;align-items:center;gap:14px}
+  .ava{width:64px;height:64px;flex:none;border-radius:50%;background:linear-gradient(135deg,#8b45ff,#5fe3c0) center/cover no-repeat;display:grid;place-items:center;font-size:26px;box-shadow:var(--glow)}
+  .prof .nm{font-size:20px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .st{background:rgba(10,3,24,.45);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+  .st b{display:block;font-size:22px;font-weight:400;color:var(--accent-hi)}
+  .st small{font-size:10px;color:var(--muted);letter-spacing:.04em}
+  .best{margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(255,195,90,.18),rgba(139,92,246,.12));border:1px solid rgba(255,195,90,.45)}
+  .stt{display:inline-block;margin-top:4px;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .stt.q{color:var(--accent-hi);border-color:var(--accent)}
+  .stt.now{color:#ff9fb2;border-color:rgba(255,95,126,.6)}
+  .stt.r1{color:var(--gold);border-color:rgba(255,195,90,.6)}
+
+  /* форма */
+  label.f{display:block;margin-bottom:12px}
+  label.f span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .in{width:100%;background:rgba(10,3,24,.6);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;font-size:16px}
+  .in:focus{border-color:var(--accent);box-shadow:var(--glow)}
+  textarea.in{min-height:84px;resize:vertical}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:rgba(10,3,24,.6);border:1px solid var(--line);margin-bottom:12px}
+  .seg button{padding:9px;border-radius:9px;color:var(--muted);font-size:13px}
+  .seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}
+  .drop{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1.5px dashed var(--accent);background:rgba(139,92,246,.08);cursor:pointer}
+  .drop .ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--panel2);font-size:20px}
+  .drop.ok{border-style:solid;border-color:var(--teal);background:rgba(95,227,192,.08)}
+  .prog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px;display:none}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b45ff,#5fe3c0);transition:width .3s}
+  .done{text-align:center;padding:10px 0}
+  .done .big{font-size:54px;line-height:1;color:var(--accent-hi);text-shadow:0 0 24px rgba(169,112,255,.7)}
+
+  /* нижнее меню */
+  nav{position:fixed;z-index:20;left:0;right:0;bottom:0;background:rgba(11,4,22,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+  nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:10px;color:var(--muted);letter-spacing:.03em}
+  nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  nav button.on{color:var(--accent-hi)}
+  nav button.on svg{filter:drop-shadow(0 0 6px rgba(169,112,255,.8))}
+  nav button.add .pl{width:46px;height:46px;margin-top:-20px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#8b45ff,#c08dff);box-shadow:var(--glow);color:#fff}
+  nav button.add .pl svg{width:24px;height:24px;stroke-width:2.4}
+  .page{display:none;animation:in .25s ease}
+  .page.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+  .toast{position:fixed;z-index:30;left:50%;bottom:calc(88px + var(--safe-b));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;max-width:92vw;
+         padding:10px 16px;border-radius:12px;background:#2a1258;border:1px solid var(--accent);box-shadow:var(--glow);font-size:13px;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  .toast.bad{border-color:var(--warn);background:#3a0f22}
+  .banner{margin-bottom:12px;padding:10px 12px;border-radius:12px;font-size:12px;background:rgba(255,195,90,.1);border:1px solid rgba(255,195,90,.4);color:#ffdca0}
+  .sheet{position:fixed;z-index:40;inset:0;background:rgba(5,1,12,.6);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+  .sheet.on{display:flex}
+  .sheet .bd{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:#160832;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + var(--safe-b));animation:up .25s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:.5}}
+  .sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+  .x{width:32px;height:32px;border-radius:50%;background:var(--panel2);color:var(--muted);flex:none}
+  @media (max-width:360px){ .title{font-size:20px} .vinyl{width:80px;height:80px} .scale button{height:34px;font-size:13px} }
+</style>
+</head>
+<body>
+<div class="pattern" id="pattern"></div>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="disc"></div><div class="w">НОУНЕЙМ ЧАРТ</div></div>
+    <span class="live off" id="live">не в эфире</span>
+  </header>
+  <div id="banner"></div>
+
+  <section class="page on" id="p-now"><div id="now"><div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:80%;height:26px"></div><div class="skel"></div></div></div><div id="vote"></div><div id="next"></div></section>
+  <section class="page" id="p-queue"><div id="queue"></div></section>
+  <section class="page" id="p-add"><div id="add"></div></section>
+  <section class="page" id="p-top"><div class="months" id="months"></div><div id="top"></div></section>
+  <section class="page" id="p-me"><div id="me"></div></section>
+</div>
+
+<nav><div class="in">
+  <button data-tab="now" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>Сейчас</button>
+  <button data-tab="queue"><svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M18 14v6m0 0-2.5-2.5M18 20l2.5-2.5"/></svg>Очередь</button>
+  <button data-tab="add" class="add"><span class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Отправить</button>
+  <button data-tab="top"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Топ</button>
+  <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Я</button>
+</div></nav>
+
+<div class="sheet" id="sheet"><div class="bd" id="sheetBd"></div></div>
+<div class="toast" id="toast"></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b45ff"/><stop offset="1" stop-color="#5fe3c0"/></linearGradient></defs></svg>
+
+<script>
+/* ===== настройки ===== */
+const API = 'https://script.google.com/macros/s/AKfycbzvVi-oBOrVU_68cfLI4fOK2QCsPgmwl8LZmctYS46IfCQvXwFmrGVoDO-LBksRpNhMxA/exec';
+const POLL_MS = 7000;
+const SHORT = { 'Текст':'Текст', 'Музыка':'Муз.', 'Продакшн':'Прод.', 'Оригинальность':'Ориг.', 'Эмоции':'Эмоц.' };
+const CRIT = [
+  { name:'Текст', hint:'глубина, ритмическая структура' }, { name:'Музыка', hint:'мелодия, гармония, аранжировка' },
+  { name:'Продакшн', hint:'качество записи, мастеринг' }, { name:'Оригинальность', hint:'уникальность звучания, эксперимент' },
+  { name:'Эмоции', hint:'насколько цепляет' } ];
+
+const TG = window.Telegram && Telegram.WebApp;
+const MOCK = /[?&]mock/.test(location.search);
+const inTg = !!(TG && TG.initData);
+const S = { tab:'now', now:null, queue:null, months:null, month:'cur', tops:{}, me:null, user:null, cfg:{}, picks:null, voteRow:null, covers:{}, addMode:'file', file:null, cover:null, sending:false };
+
+if (TG) {
+  try { TG.ready(); TG.expand(); TG.setHeaderColor('#0b0416'); TG.setBackgroundColor('#0b0416'); TG.disableVerticalSwipes && TG.disableVerticalSwipes(); } catch (e) {}
+}
+document.getElementById('pattern').textContent = 'НОУНЕЙМ ЧАРТ '.repeat(260);
+
+/* ===== помощники ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmt = (v, d) => v == null || v === '' || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 1 : d).replace('.', ',');
+const avg = a => { const x = (a || []).filter(v => typeof v === 'number'); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
+const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return m > 10 && m < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+const haptic = (k) => { try { if (!TG || !TG.HapticFeedback) return; if (k === 'ok' || k === 'err') TG.HapticFeedback.notificationOccurred(k === 'ok' ? 'success' : 'error'); else TG.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} };
+const heat = v => typeof v !== 'number' ? '' : `background:rgba(139,92,246,${(0.08 + Math.max(0, v - 1) / 9 * 0.62).toFixed(2)})`;
+function toast(t, bad) { const e = $('toast'); e.textContent = t; e.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(e._t); e._t = setTimeout(() => e.className = 'toast', 3200); }
+function typeCls(t) { t = String(t || ''); return /донат/i.test(t) ? 'dn' : /за\s*балл/i.test(t) ? 'tw' : /из\s*чата/i.test(t) ? 'cp' : /^\s*поп\s*$/i.test(t) ? 'pp' : ''; }
+function typeTag(t, pop) {
+  const c = pop ? 'pp' : typeCls(t);
+  if (pop) return '<span class="tag pp">♪ Поп · вне чарта</span>';
+  if (!t) return '';
+  return `<span class="tag ${c}">${c === 'dn' ? '★ ' : c === 'cp' ? '💬 ' : ''}${esc(t)}</span>`;
+}
+function openLink(u) { try { if (TG && TG.openLink) return TG.openLink(u); } catch (e) {} window.open(u, '_blank'); }
+
+/* ===== связь со скриптом ===== */
+async function api(a, data) {
+  if (MOCK) return mockApi(a, data || {});
+  const r = await fetch(API, { method:'POST', body: JSON.stringify(Object.assign({ api:'app', a, init: TG ? TG.initData : '' }, data || {})) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Ошибка');
+  return j;
+}
+
+/* ===== фирменный шрифт и логотип (кэш в браузере) ===== */
+(function assets() {
+  const put = css => { $('assets').textContent = css; };
+  try { const c = localStorage.getItem('nnc_assets'); if (c) put(c); } catch (e) {}
+  if (MOCK) return;
+  api('assets').then(j => { if (j.css) { put(j.css); try { localStorage.setItem('nnc_assets', j.css); } catch (e) {} } }).catch(() => {});
+})();
+
+/* ===== вкладки ===== */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(tab) {
+  if (S.tab === tab) { window.scrollTo({ top:0, behavior:'smooth' }); return; }
+  haptic('light');
+  S.tab = tab;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + tab));
+  window.scrollTo(0, 0);
+  if (tab === 'queue') loadQueue();
+  if (tab === 'top') loadTop(S.month);
+  if (tab === 'me') loadMe();
+  if (tab === 'add') renderAdd();
+  if (tab === 'now') refreshNow();
+}
+
+/* ===== старт ===== */
+async function boot() {
+  try {
+    const j = await api('boot');
+    S.user = j.user; S.cfg = j.cfg || {}; S.months = j.months; S.queue = j.queue;
+    renderBanner();
+    applyNow(j.now);
+  } catch (e) {
+    $('now').innerHTML = `<div class="card empty"><div class="ico">📡</div>Не получилось связаться с чартом.<div class="small err" style="margin-top:6px">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="boot()">Повторить</button></div>`;
+  }
+  setInterval(() => { if (document.visibilityState === 'visible' && S.tab === 'now') refreshNow(); }, POLL_MS);
+  setInterval(() => { if (document.visibilityState === 'visible' && S.tab === 'queue') loadQueue(true); }, POLL_MS * 2);
+}
+function renderBanner() {
+  const u = S.user || {};
+  let t = '';
+  if (!inTg && !MOCK) t = 'Это мини-приложение бота НоуНейм Чарт. Откройте его в Telegram, чтобы оценивать треки и отправлять свои — здесь можно только смотреть.';
+  else if (u.none && u.why) t = esc(u.why) + ' — пока можно только смотреть.';
+  $('banner').innerHTML = t ? `<div class="banner">${t}</div>` : '';
+}
+const canAct = () => S.user && !S.user.none;
+
+/* ===== «Сейчас» ===== */
+let nowBusy = false;
+async function refreshNow() {
+  if (nowBusy) return; nowBusy = true;
+  try { const j = await api('now'); applyNow(j.now); } catch (e) {} finally { nowBusy = false; }
+}
+function applyNow(n) {
+  S.now = n;
+  const lv = $('live'); lv.className = 'live' + (n.live ? '' : ' off'); lv.textContent = n.live ? 'в эфире' : 'не в эфире';
+  renderNow(); renderVote(); renderNext();
+}
+function renderNow() {
+  const n = S.now, c = n && n.current;
+  if (!c) {
+    $('now').innerHTML = `<div class="card empty"><div class="ico">${n && n.live ? '🎧' : '🌙'}</div>${n && n.hidden ? 'Ведущий готовит следующий трек…' : n && n.live ? 'Сейчас между треками — скоро начнём оценивать следующий' : 'Сейчас стрим не идёт'}
+      <div class="small" style="margin-top:6px">${n && n.stream && n.stream.rated ? 'За этот стрим оценено ' + n.stream.rated + ' ' + plural(n.stream.rated, 'трек', 'трека', 'треков') : 'Загляните в очередь или топ месяца'}</div></div>`;
+    return;
+  }
+  const tcls = c.pop ? 'pp' : typeCls(c.type);
+  const maxPts = n.maxPts || 250, C = 2 * Math.PI * 40;
+  const pts = typeof c.total === 'number' && c.total > 0 ? c.total : null;
+  const off = c.pop ? C * (1 - Math.min(1, (c.so || 0) / 10)) : C * (1 - Math.min(1, (pts || 0) / maxPts));
+  const crits = c.pop ? [{ name:'Оценка' }] : CRIT;
+  const anyScores = c.judges.some(j => j.scores.some(v => v !== '' && v != null));
+  const row = (name, s, cls) => `<tr class="${cls || ''}"><td class="nm">${esc(name)}</td>${crits.map((_, i) => { const v = s[i]; return v === '' || v == null ? '<td class="e">·</td>' : `<td style="${heat(v)}">${fmt(v, Number.isInteger(v) ? 0 : 1)}</td>`; }).join('')}${c.pop ? '' : `<td class="so">${fmt(avg(s))}</td>`}</tr>`;
+  const judgeRows = c.judges.filter(j => j.scores.some(v => v !== '' && v != null)).map(j => row(j.name + (j.done ? ' ✓' : ''), j.scores)).join('');
+  const vw = (c.viewers || []).some(v => v !== '' && v != null) ? row('Зрители', c.viewers, 'vw') : '';
+  const avgRow = c.avg && c.avg.some(v => v != null) && c.judges.filter(j => j.done).length > 1 ? `<tr class="avg"><td class="nm">Среднее</td>${c.avg.map(v => `<td>${fmt(v)}</td>`).join('')}<td>${fmt(c.so)}</td></tr>` : '';
+  const doneN = c.judges.filter(j => j.done).length;
+  const tw = c.twitch && c.twitch.active ? `<div class="twv">🟣 В Twitch идёт голосование: <b>${esc(c.twitch.crit)}</b>${c.twitch.left ? ' · ещё ' + c.twitch.left + ' с' : ''}</div>` : '';
+  const cv = S.covers[c.row + '|' + c.title];
+  $('now').innerHTML = `<div class="card now ${tcls ? 't-' + tcls : ''}"><div class="glow"></div>
+    <div class="nowtop">
+      <div class="vinyl ${cv ? 'has' : ''}" id="vinyl"><div class="rec"></div><div class="sl" style="${cv ? `background-image:url('${cv.replace(/'/g, '%27')}')` : ''}"></div></div>
+      <div class="nowinfo">
+        <div class="tags">${typeTag(c.type, c.pop)}${c.mine ? '<span class="tag mine">★ ваш трек</span>' : ''}${c.medals ? medalTag(c.medals) : ''}</div>
+        <div class="artist">${esc(c.artist)}</div>
+        <div class="title">${esc(c.title)}</div>
+        <div class="sub">${c.streamNo ? 'Трек №' + c.streamNo + ' за стрим · ' : ''}оценили ${doneN}/${c.judges.length}${c.botVotes ? ' · зрителей: ' + c.botVotes : ''}</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div class="kv">
+        <div><small>Средняя</small><b>${fmt(c.so)}</b></div>
+        <div><small>Место</small><b>${c.rank ? '#' + c.rank + '<span class="muted small"> / ' + (n.maxRank || '—') + '</span>' : '—'}</b></div>
+      </div>
+      <div class="ring"><svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="40"/><circle class="fg" cx="46" cy="46" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+        <div class="v"><div><b>${c.pop ? fmt(c.so) : pts == null ? '—' : pts}</b><small>${c.pop ? 'из 10' : 'из ' + maxPts}</small></div></div></div>
+    </div>
+    ${anyScores || vw ? `<table class="scores"><tr><th></th>${crits.map(k => `<th>${esc(SHORT[k.name] || k.name)}</th>`).join('')}${c.pop ? '' : '<th>СО</th>'}</tr>${judgeRows}${vw}${avgRow}</table>` : '<div class="sub" style="margin-top:14px;position:relative">Судьи ещё слушают — оценки появятся здесь вживую</div>'}
+    ${tw}
+  </div>`;
+  if (!cv) loadCover(c);
+}
+function medalTag(m) { const g = m[0] ? '🥇×' + m[0] : m[1] ? '🥈×' + m[1] : '🥉×' + m[2]; return `<span class="tag" title="Призовые места в прошлых месяцах">${g}</span>`; }
+async function loadCover(c, tries) {
+  tries = tries || 0;
+  const k = c.row + '|' + c.title;
+  if (S.covers[k] !== undefined && tries === 0) return;
+  S.covers[k] = null;
+  try {
+    const j = await api('cover', { row: c.row, title: c.title });
+    if (j.cover && j.cover.src) { S.covers[k] = j.cover.src; if (S.now && S.now.current && S.now.current.row === c.row) { const v = $('vinyl'); if (v) { v.querySelector('.sl').style.backgroundImage = `url('${j.cover.src.replace(/'/g, '%27')}')`; v.classList.add('has'); } } }
+    else if (j.cover && j.cover.pending && tries < 5) setTimeout(() => loadCover(c, tries + 1), 4000);
+  } catch (e) {}
+}
+
+/* ===== оценка зрителя ===== */
+function renderVote() {
+  const c = S.now && S.now.current, box = $('vote');
+  if (!c || c.pop) { box.innerHTML = ''; S.voteRow = null; return; }
+  const key = c.row + '|' + c.title + '|' + (c.myVote ? c.myVote.join(',') : '') + '|' + canAct();
+  if (S.voteRow === key) return;   // не перерисовываем, пока человек выбирает
+  S.voteRow = key;
+  if (!canAct()) { box.innerHTML = `<div class="card"><h2>Ваша оценка</h2><div class="muted small">${inTg || MOCK ? esc((S.user && S.user.why) || 'Оценивать пока нельзя') : 'Оценивать можно в Telegram — откройте приложение из бота'}</div></div>`; return; }
+  if (c.myVote && !S.editVote) {
+    box.innerHTML = `<div class="card"><div class="myv"><div><h2 style="margin:0 0 4px">Ваша оценка</h2><div class="small muted">${c.myVote.map((v, i) => esc(SHORT[CRIT[i].name]) + ' ' + v).join(' · ')}</div></div><b>${fmt(avg(c.myVote))}</b></div>
+      <button class="btn wide" style="margin-top:12px" onclick="S.editVote=true;S.voteRow=null;renderVote()">Изменить оценку</button></div>`;
+    return;
+  }
+  S.picks = c.myVote ? c.myVote.slice() : [0, 0, 0, 0, 0];
+  box.innerHTML = `<div class="card vote"><h2><span>Ваша оценка</span><span class="small muted" style="text-transform:none;letter-spacing:0">как пятый судья · 1–10</span></h2>
+    ${voteForm('nv')}
+    <button class="btn primary wide" id="nvSend" style="margin-top:12px" onclick="sendVote(S.now.current, 'nv')">Отправить оценку</button></div>`;
+  syncVote('nv');
+}
+function voteForm(id) {
+  return CRIT.map((k, i) => `<div class="crit"><div class="crit-h"><div>${esc(k.name)} <span class="h">${esc(k.hint)}</span></div><b id="${id}v${i}">—</b></div>
+    <div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(v => `<button data-vf="${id}" data-c="${i}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vf]'); if (!b) return;
+  S.picks[+b.dataset.c] = +b.dataset.v; haptic('light'); syncVote(b.dataset.vf);
+});
+function syncVote(id) {
+  document.querySelectorAll(`[data-vf="${id}"]`).forEach(b => { const v = S.picks[+b.dataset.c]; b.classList.toggle('on', +b.dataset.v === v); b.classList.toggle('lte', +b.dataset.v < v); });
+  S.picks.forEach((v, i) => { const e = $(id + 'v' + i); if (e) e.textContent = v || '—'; });
+  const send = $(id + 'Send'), ok = S.picks.every(v => v > 0);
+  if (send) { send.disabled = !ok; send.textContent = ok ? 'Отправить оценку · ' + fmt(avg(S.picks)) : 'Поставьте все 5 оценок'; }
+}
+async function sendVote(t, id) {
+  if (!S.picks.every(v => v > 0)) return;
+  const b = $(id + 'Send'); b.disabled = true; b.textContent = 'Отправляю…';
+  try {
+    await api('vote', { row: t.row, title: t.title, scores: S.picks });
+    haptic('ok'); toast('Оценка принята — она попадёт в строку «Зрители» 💜');
+    S.editVote = false;
+    if (id === 'nv') { if (S.now.current) S.now.current.myVote = S.picks.slice(); S.voteRow = null; renderVote(); refreshNow(); }
+    else { closeSheet(); delete S.tops.cur; loadTop('cur'); }
+  } catch (e) { haptic('err'); toast(e.message, true); b.disabled = false; syncVote(id); }
+}
+function renderNext() {
+  const q = (S.queue || []).slice(0, 3);
+  $('next').innerHTML = q.length ? `<div class="card"><h2>Дальше в очереди</h2><div class="list">${q.map(itemQ).join('')}</div>
+    <button class="btn wide" style="margin-top:10px" onclick="go('queue')">Вся очередь · ${S.queue.length}</button></div>` : '';
+}
+
+/* ===== очередь ===== */
+function itemQ(t) {
+  const c = typeCls(t.type);
+  return `<div class="it ${t.mine ? 'mine' : ''} ${c === 'dn' ? 'dn' : ''}"><div class="n">${t.q}</div><div class="t"><div class="a">${esc(t.artist)}</div><div class="b">${esc(t.title)}</div></div>
+    <div class="r">${c ? typeTag(t.type) : ''}${t.mine ? '<span class="tag mine" style="margin-left:4px">ваш</span>' : ''}</div></div>`;
+}
+async function loadQueue(silent) {
+  if (!silent && !S.queue) $('queue').innerHTML = skel();
+  try { const j = await api('queue'); S.queue = j.queue; } catch (e) { if (!S.queue) { $('queue').innerHTML = errCard(e, 'loadQueue()'); return; } }
+  renderQueue(); renderNext();
+}
+function renderQueue() {
+  const q = S.queue || [];
+  const mine = q.filter(t => t.mine);
+  const don = mine.length && S.cfg.daMin ? `<div class="card" style="border-color:rgba(255,195,90,.5)"><h2 style="color:var(--gold)">Ваши треки в очереди</h2>
+    ${mine.map(t => `<div class="small" style="margin-bottom:6px">№${t.q} · ${esc(t.artist)} — ${esc(t.title)}${t.code ? ` · код <b style="color:var(--gold)">#${esc(t.code)}</b>` : ''}</div>`).join('')}
+    <div class="small muted" style="margin-top:8px">Чтобы поднять трек, задонатьте от ${S.cfg.daMin} ₽ и напишите в сообщении код трека.</div>
+    ${S.cfg.donate ? `<button class="btn wide" style="margin-top:10px" onclick="openLink('${esc(S.cfg.donate)}')">★ Поднять трек донатом</button>` : ''}</div>` : '';
+  $('queue').innerHTML = don + `<div class="card"><h2>В очереди · ${q.length} ${plural(q.length, 'трек', 'трека', 'треков')}</h2>
+    ${q.length ? `<div class="list">${q.map(itemQ).join('')}</div>` : '<div class="empty"><div class="ico">📭</div>Очередь пуста — самое время отправить свой трек</div>'}</div>`;
+}
+
+/* ===== топ ===== */
+function renderMonths() {
+  $('months').innerHTML = (S.months || [{ id:'cur', label:'Этот месяц' }]).map(m => `<button data-m="${esc(m.id)}" class="${m.id === S.month ? 'on' : ''}">${esc(m.label)}</button>`).join('');
+  $('months').querySelectorAll('button').forEach(b => b.onclick = () => { haptic('light'); S.month = b.dataset.m; renderMonths(); loadTop(S.month); });
+}
+async function loadTop(id) {
+  renderMonths();
+  if (S.tops[id]) { renderTop(S.tops[id]); if (id !== 'cur') return; } else $('top').innerHTML = skel(6);
+  try { const j = await api('top', { m: id }); S.tops[id] = j.top; if (S.month === id) renderTop(j.top); }
+  catch (e) { if (S.month === id && !S.tops[id]) $('top').innerHTML = errCard(e, `loadTop('${id}')`); }
+}
+function renderTop(t) {
+  const L = t.list || [];
+  if (!L.length) { $('top').innerHTML = `<div class="card empty"><div class="ico">🏆</div>${t.id === 'cur' ? 'В этом месяце ещё ничего не оценили' : 'В этом месяце нет данных'}</div>`; return; }
+  const pod = L.slice(0, 3), P = [pod[1], pod[0], pod[2]].filter(Boolean);
+  const podium = pod.length === 3 ? `<div class="podium">${P.map(x => `<div class="pod p${x.place} ${x.mine ? 'mine' : ''}"><div class="medal p${x.place}">${x.place}</div><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="p">${x.pts == null ? '—' : x.pts}</div><div class="small muted">СО ${fmt(x.so)}</div></div>`).join('')}</div>` : '';
+  const rest = pod.length === 3 ? L.slice(3) : L;
+  $('top').innerHTML = podium + `<div class="card"><h2>${esc(t.label)} · ${L.length} ${plural(L.length, 'трек', 'трека', 'треков')}</h2>${t.id === 'cur' && t.canVote ? '<div class="small muted" style="margin:-6px 0 10px">Оценить можно любой трек этого месяца — голос попадёт в «Зрителей»</div>' : ''}
+    <div class="list">${(t.id === 'cur' ? L : rest).map(x => {
+      const md = x.place <= 3 ? `<div class="medal p${x.place}">${x.place}</div>` : `<div class="medal px">${x.place}</div>`;
+      const rb = t.id === 'cur' && t.canVote && x.canVote ? `<button class="rate ${x.myVote ? 'done' : ''}" onclick="rateSheet(${x.row})">${x.myVote ? fmt(avg(x.myVote)) + ' ✎' : 'Оценить'}</button>` : '';
+      return `<div class="it ${x.mine ? 'mine' : ''}">${md}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>СО ${fmt(x.so)}</div>${rb}</div>`;
+    }).join('')}</div></div>`;
+}
+function rateSheet(row) {
+  const t = (S.tops.cur.list || []).find(x => x.row === row); if (!t) return;
+  S.picks = t.myVote ? t.myVote.slice() : [0, 0, 0, 0, 0];
+  openSheet(`<div class="hd"><div><div class="artist">${esc(t.artist)}</div><div class="title" style="font-size:20px">${esc(t.title)}</div></div><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="small muted" style="margin-bottom:8px">Ваша оценка как пятого судьи. Повторная оценка заменит прежнюю.</div>
+    ${voteForm('tv')}<button class="btn primary wide" id="tvSend" style="margin-top:12px">Отправить оценку</button>`);
+  $('tvSend').onclick = () => sendVote(t, 'tv');
+  syncVote('tv');
+}
+function openSheet(html) { $('sheetBd').innerHTML = html; $('sheet').classList.add('on'); document.body.style.overflow = 'hidden'; }
+function closeSheet() { $('sheet').classList.remove('on'); document.body.style.overflow = ''; }
+$('sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+
+/* ===== отправить трек ===== */
+function renderAdd(done) {
+  if (done) {
+    $('add').innerHTML = `<div class="card done"><div class="big">№${done.position}</div><div style="margin-top:10px;font-size:18px">Трек в очереди!</div>
+      <div class="muted small" style="margin-top:6px">Место ${done.position} из ${done.total}. Следите за ним во вкладке «Очередь» — а когда его будут оценивать, он появится в «Сейчас».</div>
+      <div style="display:grid;gap:8px;margin-top:16px"><button class="btn primary" onclick="go('queue')">Открыть очередь</button><button class="btn" onclick="S.file=null;S.cover=null;renderAdd()">Отправить ещё</button></div></div>`;
+    return;
+  }
+  if (!canAct()) { $('add').innerHTML = `<div class="card empty"><div class="ico">🎵</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Отправка пока недоступна') : 'Отправить трек можно из Telegram — откройте приложение из бота'}</div>`; return; }
+  const mb = S.cfg.uploadMb || 25;
+  $('add').innerHTML = `<div class="card"><h2>Отправить трек в чарт</h2>
+    <label class="f"><span>Исполнитель</span><input class="in" id="fA" maxlength="100" autocomplete="off" placeholder="Как вас подписать"></label>
+    <label class="f"><span>Название трека</span><input class="in" id="fT" maxlength="100" autocomplete="off"></label>
+    <div class="seg"><button data-mode="file" class="${S.addMode === 'file' ? 'on' : ''}">🎵 Файл</button><button data-mode="link" class="${S.addMode === 'link' ? 'on' : ''}">🔗 Ссылка</button></div>
+    <div id="fSrc"></div>
+    <label class="f" style="margin-top:12px"><span>Пара слов о треке (необязательно)</span><textarea class="in" id="fD" maxlength="600" placeholder="О чём трек, жанр, с кем записан"></textarea></label>
+    <div class="drop" id="cvDrop" style="border-color:var(--line)"><div class="ic">🖼</div><div style="flex:1;min-width:0"><div id="cvName">Обложка (необязательно)</div><div class="small muted">JPG или PNG — покажем её на стриме</div></div></div>
+    <input type="file" id="cvIn" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="prog" id="fProg"><i></i></div>
+    <button class="btn primary wide" id="fSend" style="margin-top:14px">Отправить трек</button>
+    <div class="small muted" style="margin-top:10px">${S.cfg.maxQueue ? 'В очереди может быть до ' + S.cfg.maxQueue + ' ' + plural(S.cfg.maxQueue, 'трека', 'треков', 'треков') + ' от одного человека. ' : ''}Файл — до ${mb} МБ (mp3, wav, flac, m4a).</div></div>`;
+  $('add').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.addMode = b.dataset.mode; haptic('light'); $('add').querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b)); renderSrc(); });
+  $('cvDrop').onclick = () => $('cvIn').click();
+  $('cvIn').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 5 * 1048576) { toast('Обложка больше 5 МБ', true); return; } S.cover = f; $('cvName').textContent = f.name; $('cvDrop').classList.add('ok'); };
+  if (S.cover) { $('cvName').textContent = S.cover.name; $('cvDrop').classList.add('ok'); }
+  $('fSend').onclick = submit;
+  renderSrc();
+}
+function renderSrc() {
+  const mb = S.cfg.uploadMb || 25;
+  $('fSrc').innerHTML = S.addMode === 'file'
+    ? `<div class="drop ${S.file ? 'ok' : ''}" id="fDrop"><div class="ic">${S.file ? '✓' : '⬆'}</div><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${S.file ? esc(S.file.name) : 'Выбрать аудиофайл'}</div><div class="small muted">${S.file ? (S.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : 'до ' + mb + ' МБ'}</div></div></div><input type="file" id="fIn" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>`
+    : `<label class="f" style="margin:0"><span>Ссылка: SoundCloud, Яндекс Музыка, Google Диск…</span><input class="in" id="fL" inputmode="url" placeholder="https://"></label>`;
+  if (S.addMode === 'file') {
+    $('fDrop').onclick = () => $('fIn').click();
+    $('fIn').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > mb * 1048576) { toast('Файл больше ' + mb + ' МБ — пришлите ссылку', true); return; } S.file = f; haptic('light'); renderSrc(); };
+  }
+}
+const b64 = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => bad(new Error('Не удалось прочитать файл')); r.readAsDataURL(f); });
+async function submit() {
+  if (S.sending) return;
+  const artist = $('fA').value.trim(), title = $('fT').value.trim(), desc = $('fD').value.trim();
+  const link = S.addMode === 'link' ? ($('fL').value || '').trim() : '';
+  if (!artist || !title) { toast('Заполните исполнителя и название', true); haptic('err'); return; }
+  if (S.addMode === 'file' && !S.file) { toast('Выберите аудиофайл', true); haptic('err'); return; }
+  if (S.addMode === 'link' && !/^https?:\/\/\S+$/i.test(link)) { toast('Вставьте ссылку, начиная с https://', true); haptic('err'); return; }
+  S.sending = true;
+  const btn = $('fSend'), pr = $('fProg'), bar = pr.querySelector('i');
+  btn.disabled = true; btn.textContent = 'Загружаю…'; pr.style.display = 'block'; bar.style.width = '15%';
+  let tick = setInterval(() => { const w = parseFloat(bar.style.width); if (w < 90) bar.style.width = (w + (90 - w) * 0.08) + '%'; }, 400);
+  try {
+    const data = { artist, title, desc, link };
+    if (S.addMode === 'file') data.file = { name: S.file.name, mime: S.file.type, b64: await b64(S.file) };
+    if (S.cover) data.cover = { name: S.cover.name, mime: S.cover.type, b64: await b64(S.cover) };
+    btn.textContent = 'Отправляю в очередь…';
+    const j = await api('submit', data);
+    bar.style.width = '100%'; haptic('ok');
+    S.file = null; S.cover = null; S.queue = null; S.me = null;
+    renderAdd({ position: j.position, total: j.total });
+  } catch (e) { haptic('err'); toast(e.message, true); btn.disabled = false; btn.textContent = 'Отправить трек'; pr.style.display = 'none'; }
+  finally { clearInterval(tick); S.sending = false; }
+}
+
+/* ===== профиль ===== */
+async function loadMe() {
+  if (!canAct()) {
+    $('me').innerHTML = `<div class="card empty"><div class="ico">👤</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Профиль недоступен') : 'Профиль доступен в Telegram — откройте приложение из бота'}</div>`; return;
+  }
+  if (!S.me) $('me').innerHTML = profHead() + skel(5);
+  try { const j = await api('me'); S.me = j.me; renderMe(); } catch (e) { if (!S.me) $('me').innerHTML = profHead() + errCard(e, 'loadMe()'); }
+}
+function profHead(st) {
+  const tu = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user) || {}, u = S.user || {};
+  const name = u.name || [tu.first_name, tu.last_name].filter(Boolean).join(' ') || 'Зритель';
+  const photo = tu.photo_url;
+  return `<div class="card"><div class="prof"><div class="ava" style="${photo ? `background-image:url('${esc(photo)}')` : ''}">${photo ? '' : esc(name[0] || '♪')}</div>
+    <div style="min-width:0"><div class="nm">${esc(name)}</div><div class="small muted">${u.username ? '@' + esc(u.username) : ''}${st && st.since ? (u.username ? ' · ' : '') + 'в чарте с ' + new Date(st.since).toLocaleDateString('ru-RU', { month:'long', year:'numeric' }) : ''}</div></div></div>
+    ${st ? `<div class="grid">
+      <div class="st"><b>${st.sent}</b><small>${plural(st.sent, 'трек', 'трека', 'треков')} отправлено</small></div>
+      <div class="st"><b>${st.rated}</b><small>оценено жюри</small></div>
+      <div class="st"><b>${st.inQueue}</b><small>в очереди</small></div>
+      <div class="st"><b>${fmt(st.avg)}</b><small>средняя оценка</small></div>
+      <div class="st"><b>${st.podium}</b><small>${st.wins ? 'в топ-3 · ' + st.wins + ' 🥇' : 'раз в топ-3'}</small></div>
+      <div class="st"><b>${st.votes}</b><small>ваших оценок</small></div></div>
+      ${st.best ? `<div class="best"><div class="small muted">Лучшее место</div><div style="font-size:18px;margin-top:2px">#${st.best.place} · ${esc(st.best.month)}</div><div class="small">${esc(st.best.artist)} — ${esc(st.best.title)}</div></div>` : ''}` : ''}</div>`;
+}
+function renderMe() {
+  const m = S.me;
+  const stt = t => t.status === 'now' ? '<span class="stt now">● играет сейчас</span>'
+    : t.status === 'queue' ? `<span class="stt q">в очереди · №${t.q}</span>`
+    : t.status === 'rated' ? `<span class="stt ${t.place === 1 ? 'r1' : ''}">${t.place ? '#' + t.place + ' · ' : ''}${esc(t.month)}${t.pts != null ? ' · ' + t.pts + ' б.' : ''}</span>`
+    : t.status === 'pop' ? '<span class="stt">♪ Поп · вне чарта</span>' : '<span class="stt">не оценён</span>';
+  $('me').innerHTML = profHead(m.stats) + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.artist)}</div><div class="b">${esc(t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}</div>`).join('')}</div>`
+    : `<div class="empty"><div class="ico">🎵</div>Вы ещё не отправляли треки<button class="btn primary" style="margin-top:12px" onclick="go('add')">Отправить первый</button></div>`}</div>`;
+}
+
+const skel = n => '<div class="card">' + Array.from({ length: n || 4 }, (_, i) => `<div class="skel" style="width:${60 + (i * 17) % 40}%"></div>`).join('') + '</div>';
+const errCard = (e, retry) => `<div class="card empty"><div class="ico">⚠️</div><div class="err">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="${retry}">Повторить</button></div>`;
+
+/* ===== демо-данные (?mock) — посмотреть вёрстку без скрипта ===== */
+function mockApi(a, d) {
+  const wait = v => new Promise(r => setTimeout(() => r(Object.assign({ ok:true }, v)), 250));
+  const user = { id:'1', username:'demo', name:'Демо Зритель' };
+  const cur = { row:12, title:'Застывший космос', artist:'PORT', type:'Из чата', pop:false, streamNo:4, total:182, so:8.1, rank:3,
+    avg:[7.5,8.5,7.5,8.5,8.5], viewers:[8.2,8.9,7.6,9.1,8.4], medals:[1,0,0], botVotes:12, cvh:0, mine:false, code:'KX4P', canVote:true, myVote:null,
+    judges:[{ name:'Саша', scores:[8,9,7,8,9], done:true }, { name:'Влада', scores:[7,8,8,9,8], done:true }, { name:'Игорь', scores:[8,'','','',''], done:false }],
+    twitch:{ active:true, crit:'Музыка', left:23 } };
+  const queue = [['flamekidd','хз люди','ДОНАТ'],['Pilly Sauce','нейрослоп','За баллы'],['anonymous ember','WASSUP'],['PORT','Застывший космос 2'],['Ангел','Animus II'],['2016','Мерзавчик'],['Slasty','id851']]
+    .map((x, i) => ({ q:i+1, row:20+i, artist:x[0], title:x[1], type:x[2] || 'Бот ТГ', mine:i === 3, code:i === 3 ? 'AB7Q' : undefined }));
+  const top = [['Ангел','Animus',227,9.5],['2016','Мерзавчик',227,9.3],['Flopperror','The Story of Sadness',224,9.2],['Slasty','id850',224,9.1],['Domitori San Wave','Night Jungles',220,8.8],['hloye&Grace','Взгляд',212,8.5],['Mysxxc','Polar',205,8.2]]
+    .map((x, i) => ({ place:i+1, artist:x[0], title:x[1], pts:x[2], so:x[3], row:3+i, canVote:true, mine:i === 4, myVote:i === 1 ? [9,9,8,9,10] : null }));
+  if (a === 'boot') return wait({ now:{ live:true, stream:{ rated:3 }, maxPts:250, maxRank:41, current:cur }, queue, user,
+    months:[{ id:'cur', label:'Этот месяц', cur:true }, { id:'11.26о', label:'Ноябрь 2026' }, { id:'10.26 O', label:'Октябрь 2026' }, { id:'Сентябрь Общая', label:'Сентябрь 2026' }],
+    cfg:{ uploadMb:25, maxQueue:3, daMin:500, donate:'https://www.donationalerts.com/r/example' } });
+  if (a === 'now') return wait({ now:{ live:true, stream:{ rated:3 }, maxPts:250, maxRank:41, current:cur } });
+  if (a === 'queue') return wait({ queue });
+  if (a === 'top') return wait({ top:{ id:d.m, label:d.m === 'cur' ? 'Этот месяц' : 'Ноябрь 2026', canVote:d.m === 'cur', list:top } });
+  if (a === 'cover') return wait({ cover:null });
+  if (a === 'vote') return wait({ voted:{ scores:d.scores } });
+  if (a === 'submit') return wait({ position:5, total:8 });
+  if (a === 'me') return wait({ me:{ stats:{ sent:6, rated:4, inQueue:1, podium:2, wins:1, best:{ place:1, month:'Октябрь 2026', artist:'Демо', title:'Первый трек' }, avg:8.4, votes:37, since:Date.parse('2026-03-02') },
+    tracks:[{ artist:'Демо', title:'Новый трек', status:'queue', q:4 }, { artist:'Демо', title:'Второй', status:'rated', month:'Этот месяц', place:5, pts:220, so:8.8 },
+            { artist:'Демо', title:'Первый трек', status:'rated', month:'Октябрь 2026', place:1, pts:231, so:9.4 }, { artist:'Демо', title:'Поп-эксперимент', status:'pop', month:'Этот месяц' }, { artist:'Демо', title:'Демка', status:'none' }] } });
+  return wait({});
+}
+
+boot();
+</script>
+</body>
+</html>
