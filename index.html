@@ -210,6 +210,22 @@
   @keyframes up{from{transform:translateY(40px);opacity:.5}}
   .sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
   .x{width:32px;height:32px;border-radius:50%;background:var(--panel2);color:var(--muted);flex:none}
+  .it.tap,.pod{cursor:pointer}
+  .it.tap:active,.pod:active{background:rgba(139,92,246,.12)}
+  .tkv{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .tkv>div:not(.medal){flex:1;background:rgba(10,3,24,.45);border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0}
+  .tkv small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .tkv b{font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .tkv .medal{width:40px;height:40px;font-size:16px}
+  .aplayer{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(10,3,24,.55);border:1px solid var(--line)}
+  .aplayer .play{width:46px;height:46px;flex:none;border-radius:50%;background:linear-gradient(135deg,#8b45ff,#b27dff);box-shadow:var(--glow);display:grid;place-items:center}
+  .aplayer .play svg{width:18px;height:18px;fill:#fff}
+  .pmid{flex:1;min-width:0}
+  .aprog{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;cursor:pointer}
+  .aprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b45ff,#5fe3c0)}
+  .ptime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+  .frame{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+  .frame iframe{display:block;width:100%;border:0}
   @media (max-width:360px){ .title{font-size:20px} .vinyl{width:80px;height:80px} .scale button{height:34px;font-size:13px} }
 </style>
 </head>
@@ -488,15 +504,76 @@ function renderTop(t) {
   const L = t.list || [];
   if (!L.length) { $('top').innerHTML = `<div class="card empty"><div class="ico">🏆</div>${t.id === 'cur' ? 'В этом месяце ещё ничего не оценили' : 'В этом месяце нет данных'}</div>`; return; }
   const pod = L.slice(0, 3), P = [pod[1], pod[0], pod[2]].filter(Boolean);
-  const podium = pod.length === 3 ? `<div class="podium">${P.map(x => `<div class="pod p${x.place} ${x.mine ? 'mine' : ''}"><div class="medal p${x.place}">${x.place}</div><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="p">${x.pts == null ? '—' : x.pts}</div><div class="small muted">СО ${fmt(x.so)}</div></div>`).join('')}</div>` : '';
+  const podium = pod.length === 3 ? `<div class="podium">${P.map(x => `<div class="pod p${x.place} ${x.mine ? 'mine' : ''}" data-ti="${L.indexOf(x)}"><div class="medal p${x.place}">${x.place}</div><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="p">${x.pts == null ? '—' : x.pts}</div><div class="small muted">СО ${fmt(x.so)}</div></div>`).join('')}</div>` : '';
   const rest = pod.length === 3 ? L.slice(3) : L;
-  $('top').innerHTML = podium + `<div class="card"><h2>${esc(t.label)} · ${L.length} ${plural(L.length, 'трек', 'трека', 'треков')}</h2>${t.id === 'cur' && t.canVote ? '<div class="small muted" style="margin:-6px 0 10px">Оценить можно любой трек этого месяца — голос попадёт в «Зрителей»</div>' : ''}
+  $('top').innerHTML = podium + `<div class="card"><h2>${esc(t.label)} · ${L.length} ${plural(L.length, 'трек', 'трека', 'треков')}</h2>${t.id === 'cur' && t.canVote ? '<div class="small muted" style="margin:-6px 0 10px">Нажмите на трек — оценки жюри и прослушивание. Оценить можно любой трек этого месяца.</div>' : '<div class="small muted" style="margin:-6px 0 10px">Нажмите на трек — оценки жюри и прослушивание</div>'}
     <div class="list">${(t.id === 'cur' ? L : rest).map(x => {
       const md = x.place <= 3 ? `<div class="medal p${x.place}">${x.place}</div>` : `<div class="medal px">${x.place}</div>`;
-      const rb = t.id === 'cur' && t.canVote && x.canVote ? `<button class="rate ${x.myVote ? 'done' : ''}" onclick="rateSheet(${x.row})">${x.myVote ? fmt(avg(x.myVote)) + ' ✎' : 'Оценить'}</button>` : '';
-      return `<div class="it ${x.mine ? 'mine' : ''}">${md}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>СО ${fmt(x.so)}</div>${rb}</div>`;
+      const rb = t.id === 'cur' && t.canVote && x.canVote ? `<button class="rate ${x.myVote ? 'done' : ''}" onclick="event.stopPropagation();rateSheet(${x.row})">${x.myVote ? fmt(avg(x.myVote)) + ' ✎' : 'Оценить'}</button>` : '';
+      return `<div class="it tap ${x.mine ? 'mine' : ''}" data-ti="${L.indexOf(x)}">${md}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>СО ${fmt(x.so)}</div>${rb}</div>`;
     }).join('')}</div></div>`;
 }
+$('top').addEventListener('click', e => {
+  const el = e.target.closest('[data-ti]'); if (!el) return;
+  const t = S.tops[S.month]; const x = t && t.list[+el.dataset.ti];
+  if (x) { haptic('light'); openTrack(t, x); }
+});
+
+/* ===== карточка трека: оценки жюри и прослушивание ===== */
+const AU = new Audio(); AU.preload = 'none';
+const tm = s => !isFinite(s) ? '—' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+S.trk = {};
+async function openTrack(t, x) {
+  const key = t.id + '|' + (t.id === 'cur' ? x.row + '|' : '') + x.artist + '|' + x.title;
+  S.trkKey = key;
+  const head = `<div class="hd"><div style="min-width:0"><div class="artist">${esc(x.artist)}</div><div class="title" style="font-size:21px">${esc(x.title)}</div></div><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="tkv"><div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div><div><small>Баллы</small><b>${x.pts == null ? '—' : x.pts}</b></div><div><small>Средняя</small><b>${fmt(x.so)}</b></div><div><small>Месяц</small><b style="font-size:13px">${esc(t.label)}</b></div></div>`;
+  openSheet(head + `<div id="tkBody">${S.trk[key] ? '' : '<div class="skel" style="height:54px;margin-top:14px"></div><div class="skel" style="height:120px"></div>'}</div>`);
+  try {
+    const d = S.trk[key] || (await api('track', t.id === 'cur' ? { m:'cur', row:x.row, title:x.title } : { m:t.id, artist:x.artist, title:x.title })).track;
+    S.trk[key] = d;
+    if (S.trkKey !== key || !$('tkBody')) return;
+    $('tkBody').innerHTML = trackPlayer(d.media) + trackScores(d.judges) +
+      (t.id === 'cur' && t.canVote && x.canVote ? `<button class="btn primary wide" style="margin-top:14px" onclick="rateSheet(${x.row})">${x.myVote ? 'Изменить мою оценку · ' + fmt(avg(x.myVote)) : 'Оценить трек'}</button>` : '');
+    bindPlayer(d.media);
+  } catch (e) { if ($('tkBody')) $('tkBody').innerHTML = `<div class="err small" style="margin-top:12px">${esc(e.message)}</div>`; }
+}
+function trackPlayer(m) {
+  m = m || { kind:'none' };
+  if (m.kind === 'audio') return `<div class="aplayer"><button class="play" id="apBtn">${ICON_PLAY}</button><div class="pmid"><div class="aprog" id="apProg"><i id="apPos"></i></div>
+    <div class="ptime"><span id="apCur">0:00</span><span id="apDur">—</span></div></div></div>`;
+  if (m.kind === 'frame') return `<div class="frame"><iframe src="${esc(m.src)}" height="${m.h || 166}" allow="autoplay; encrypted-media" loading="lazy"></iframe></div>`;
+  if (m.kind === 'link') { S.trkLink = m.open; return `<button class="btn wide" style="margin-top:14px" onclick="openLink(S.trkLink)">▶ Слушать по ссылке</button>`; }
+  return '<div class="small muted" style="margin-top:14px">Ссылки на трек нет</div>';
+}
+function bindPlayer(m) {
+  if (!m || m.kind !== 'audio' || !$('apBtn')) return;
+  if (AU.dataset.src !== m.src) { AU.pause(); AU.src = m.src; AU.dataset.src = m.src; }
+  $('apBtn').onclick = () => { haptic('light'); if (AU.paused) AU.play().catch(() => toast('Не получилось включить трек', true)); else AU.pause(); };
+  $('apProg').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if (isFinite(AU.duration)) AU.currentTime = AU.duration * (e.clientX - r.left) / r.width; };
+  syncAU();
+}
+function syncAU() {
+  const b = $('apBtn'); if (!b) return;
+  b.innerHTML = AU.paused ? ICON_PLAY : ICON_PAUSE;
+  const d = AU.duration;
+  $('apCur').textContent = tm(AU.currentTime || 0); $('apDur').textContent = isFinite(d) ? tm(d) : (AU.paused ? '—' : '♪ играет');
+  $('apPos').style.width = isFinite(d) && d > 0 ? (AU.currentTime / d * 100) + '%' : '0';
+}
+['play','pause','timeupdate','durationchange','loadedmetadata','ended'].forEach(ev => AU.addEventListener(ev, syncAU));
+AU.addEventListener('error', () => { if ($('apBtn') && AU.getAttribute('src')) toast('Файл не открылся — возможно, ссылка устарела', true); });
+function trackScores(J) {
+  J = J || [];
+  if (!J.length) return '<div class="small muted" style="margin-top:14px">Оценок судей по этому треку в таблице нет</div>';
+  const jury = J.filter(j => !j.viewers);
+  const avgs = CRIT.map((_, i) => avg(jury.map(j => j.scores[i])));
+  const row = (j, cls) => `<tr class="${cls || ''}"><td class="nm">${esc(j.name)}</td>${j.scores.map(v => v == null ? '<td class="e">·</td>' : `<td style="${heat(v)}">${fmt(v, Number.isInteger(v) ? 0 : 1)}</td>`).join('')}<td class="so">${fmt(avg(j.scores))}</td></tr>`;
+  return `<h2 style="margin:16px 0 0">Оценки жюри</h2><table class="scores"><tr><th></th>${CRIT.map(k => `<th>${esc(SHORT[k.name])}</th>`).join('')}<th>СО</th></tr>
+    ${jury.map(j => row(j)).join('')}${J.filter(j => j.viewers).map(j => row(j, 'vw')).join('')}
+    ${jury.length > 1 ? `<tr class="avg"><td class="nm">Среднее</td>${avgs.map(v => `<td>${fmt(v)}</td>`).join('')}<td>${fmt(avg(avgs))}</td></tr>` : ''}</table>`;
+}
+
 function rateSheet(row) {
   const t = (S.tops.cur.list || []).find(x => x.row === row); if (!t) return;
   S.picks = t.myVote ? t.myVote.slice() : [0, 0, 0, 0, 0];
@@ -507,7 +584,7 @@ function rateSheet(row) {
   syncVote('tv');
 }
 function openSheet(html) { $('sheetBd').innerHTML = html; $('sheet').classList.add('on'); document.body.style.overflow = 'hidden'; }
-function closeSheet() { $('sheet').classList.remove('on'); document.body.style.overflow = ''; }
+function closeSheet() { $('sheet').classList.remove('on'); document.body.style.overflow = ''; S.trkKey = null; AU.pause(); }
 $('sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
 
 /* ===== отправить трек ===== */
@@ -628,6 +705,8 @@ function mockApi(a, d) {
   if (a === 'queue') return wait({ queue });
   if (a === 'top') return wait({ top:{ id:d.m, label:d.m === 'cur' ? 'Этот месяц' : 'Ноябрь 2026', canVote:d.m === 'cur', list:top } });
   if (a === 'cover') return wait({ cover:null });
+  if (a === 'track') return wait({ track:{ type:'Бот ТГ', media:{ kind:'audio', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+    judges:[{ name:'Саша', scores:[10,9,10,9,8] }, { name:'Влада', scores:[9,10,9,9,10] }, { name:'Игорь', scores:[10,10,9,8,9] }, { name:'Зрители', viewers:true, scores:[9.2,8.8,9.4,9,9.6] }] } });
   if (a === 'vote') return wait({ voted:{ scores:d.scores } });
   if (a === 'submit') return wait({ position:5, total:8 });
   if (a === 'me') return wait({ me:{ stats:{ sent:6, rated:4, inQueue:1, podium:2, wins:1, best:{ place:1, month:'Октябрь 2026', artist:'Демо', title:'Первый трек' }, avg:8.4, votes:37, since:Date.parse('2026-03-02') },
