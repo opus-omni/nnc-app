@@ -58,6 +58,10 @@
   .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;
        background:rgba(139,92,246,.22);border:1px solid rgba(180,140,255,.35);color:var(--accent-hi);white-space:nowrap}
   .tag.dn{background:linear-gradient(135deg,#ffe08a,#ffb347 55%,#ff8a3d);color:#2a1300;border-color:transparent}
+  .tag.ty{background:linear-gradient(135deg,#ffe9a8,#f5b73b 55%,#c9861a);color:#3a1d00;border-color:transparent;font-weight:700;gap:4px}
+  .tag.ty.p2{background:linear-gradient(135deg,#ffffff,#d4d6e6 55%,#9a9cb5);color:#2a2a3d}
+  .tag.ty.p3{background:linear-gradient(135deg,#ffd6b3,#e0915a 55%,#a85a24);color:#3a1600}
+  .tag.ty svg{width:15px;height:15px;flex:none}
   .tag.oc{background:linear-gradient(135deg,#063d2e,#0a5a41 55%,#0e7a55);color:#fff;border-color:transparent;font-weight:700}
   .tag.tw{background:linear-gradient(135deg,#9146ff,#5b6cff 55%,#3fb6ff);color:#fff;border-color:transparent}
   .tag.cp{background:linear-gradient(135deg,#2dd4bf,#38bdf8 55%,#a855f7);color:#04121a;border-color:transparent}
@@ -241,6 +245,25 @@
   .mc.m3{border-color:rgba(217,139,79,.5);background:rgba(217,139,79,.12);color:#f0b98a}
   .it.fa.open{background:rgba(139,92,246,.1);border-radius:12px 12px 0 0}
   .fx{margin:0 0 6px;padding:4px 8px 8px 50px;background:rgba(139,92,246,.1);border-radius:0 0 12px 12px}
+  /* «Трек года»: пьедестал + остальные места */
+  .yr{border-color:rgba(255,195,90,.45);background:linear-gradient(160deg,rgba(255,195,90,.12),rgba(139,92,246,.14) 55%,var(--panel))}
+  .yr-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .yr-h h2{margin:0;flex:1}
+  .yr-tabs{display:flex;gap:6px}
+  .yr-tabs button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+  .yr-tabs button.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a1300;border-color:transparent;font-weight:700}
+  .ypod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin-bottom:8px}
+  .ypod .pc{cursor:pointer;text-align:center;border-radius:14px;padding:10px 8px 12px;border:1px solid var(--line);background:rgba(10,3,24,.35);min-width:0}
+  .ypod .pc .md{font-size:26px;line-height:1}
+  .ypod .pc .b{white-space:normal;word-break:break-word;font-weight:700;font-size:13px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ypod .pc .a{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ypod .p1{padding-top:16px;padding-bottom:18px;border-color:rgba(255,195,90,.6);background:linear-gradient(180deg,rgba(255,195,90,.22),rgba(10,3,24,.35));box-shadow:0 0 18px -4px rgba(255,195,90,.5)}
+  .ypod .p1 .md{font-size:34px}
+  .ypod .p2{border-color:rgba(200,210,230,.4)}
+  .ypod .p3{border-color:rgba(220,150,90,.4)}
+  .yr .fan{display:flex;align-items:center;gap:8px;font-size:12px;padding:8px 10px;border-radius:12px;background:rgba(255,195,90,.1);border:1px dashed rgba(255,195,90,.4);margin:4px 0 6px;cursor:pointer}
+  .yr .fan b{color:#ffdca0}
+  .yr .nm{width:26px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
   .fxr{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;border-top:1px solid rgba(58,29,110,.6)}
   .fxr:first-child{border-top:0}
   .fxr .t{flex:1;min-width:0}
@@ -570,7 +593,13 @@ function renderNow() {
   </div>`;
   if (!cv) loadCover(c);
 }
-function medalTag(m) { const k = m[0] ? 0 : m[1] ? 1 : 2, g = ic('medal', 'md' + (k + 1)) + '×' + m[k]; return `<span class="tag" title="Призовые места в прошлых месяцах">${g}</span>`; }
+function medalTag(m) {
+  const ty = (m[3] || []).map(([y, p]) => `<span class="tag ty p${p}" title="Трек года ${y} — ${p} место">${LAUREL}${p === 1 ? 'Трек года' : 'Топ-' + p + ' года'} ’${String(y).slice(2)}</span>`).join('');
+  if (!(m[0] || m[1] || m[2])) return ty;
+  const k = m[0] ? 0 : m[1] ? 1 : 2, g = ic('medal', 'md' + (k + 1)) + '×' + m[k];
+  return ty + `<span class="tag" title="Призовые места в прошлых месяцах">${g}</span>`;
+}
+const LAUREL = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="8.9" cy="4.5" rx="1.3" ry="2.6" transform="rotate(-200 8.9 4.5)"/><ellipse cx="6.0" cy="6.3" rx="1.3" ry="2.6" transform="rotate(-222 6.0 6.3)"/><ellipse cx="3.9" cy="9.1" rx="1.3" ry="2.6" transform="rotate(-244 3.9 9.1)"/><ellipse cx="3.0" cy="12.4" rx="1.3" ry="2.6" transform="rotate(-266 3.0 12.4)"/><ellipse cx="3.4" cy="15.8" rx="1.3" ry="2.6" transform="rotate(-288 3.4 15.8)"/><ellipse cx="5.1" cy="18.8" rx="1.3" ry="2.6" transform="rotate(-310 5.1 18.8)"/><ellipse cx="15.1" cy="4.5" rx="1.3" ry="2.6" transform="rotate(20 15.1 4.5)"/><ellipse cx="18.0" cy="6.3" rx="1.3" ry="2.6" transform="rotate(42 18.0 6.3)"/><ellipse cx="20.1" cy="9.1" rx="1.3" ry="2.6" transform="rotate(64 20.1 9.1)"/><ellipse cx="21.0" cy="12.4" rx="1.3" ry="2.6" transform="rotate(86 21.0 12.4)"/><ellipse cx="20.6" cy="15.8" rx="1.3" ry="2.6" transform="rotate(108 20.6 15.8)"/><ellipse cx="18.9" cy="18.8" rx="1.3" ry="2.6" transform="rotate(130 18.9 18.8)"/><path d="M9 20.5q3-1.6 6 0" stroke="currentColor" stroke-width="1.2" fill="none"/></g></svg>';
 async function loadCover(c, tries) {
   tries = tries || 0;
   const k = c.row + '|' + c.title;
@@ -1072,12 +1101,30 @@ function renderFame() {
       <div class="fm-g" data-fmt="${i}:${m.top.indexOf(g)}"><div class="medal p1">1</div><div class="t"><div class="a">${esc(g.artist)}</div><div class="b">${esc(g.title)}</div></div><div class="r"><b>${g.pts == null ? '—' : g.pts}</b>СО ${fmt(g.so)}</div></div>
       ${m.top.filter(t => t !== g).map(t => `<div class="fxr" data-fmt="${i}:${m.top.indexOf(t)}"><span class="mc m${t.place}">${MEDAL[t.place - 1]}</span><div class="t"><div class="b">${esc(t.artist)} — ${esc(t.title)}</div></div><div class="r"><b>${t.pts == null ? '—' : t.pts}</b></div></div>`).join('')}</div>`;
   }).join('')}</div>`;
-  $('top').innerHTML = hero + rating + months;
+  $('top').innerHTML = hero + yearCard() + rating + months;
+}
+// «Трек года»: пьедестал, приз зрителей, остальные места (свёрнуты)
+function yearCard() {
+  const Y = (S.fame && S.fame.years) || []; if (!Y.length) return '';
+  const y = Y.find(x => x.year === S.fameYear) || Y[0], L = y.list, fan = y.fan ? L[y.fan - 1] : null;
+  const pc = (t, k) => t ? `<div class="pc p${k}" data-fyl="${y.year}:${t.place}"><div class="md">${MEDAL[k - 1]}</div><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>` : '<div></div>';
+  const rest = L.slice(3), open = S.fameYearAll;
+  return `<div class="card yr"><div class="yr-h">${ic('trophy')}<h2>Трек года</h2>${Y.length > 1 ? `<div class="yr-tabs">${Y.map(x => `<button data-fyr="${x.year}" class="${x === y ? 'on' : ''}">${x.year}</button>`).join('')}</div>` : `<span class="small muted">${y.year}</span>`}</div>
+    <div class="ypod">${pc(L[1], 2)}${pc(L[0], 1)}${pc(L[2], 3)}</div>
+    ${fan ? `<div class="fan" data-fyl="${y.year}:${fan.place}">🏆 <span>Приз зрительских симпатий — <b>${esc(fan.artist)} — ${esc(fan.title)}</b></span></div>` : ''}
+    ${open ? rest.map(t => `<div class="fxr" data-fyl="${y.year}:${t.place}"><span class="nm">${t.place}</span><div class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>${y.fan === t.place ? '<span title="Приз зрительских симпатий">🏆</span>' : ''}${ic('ext')}</div>`).join('')
+      : rest.length ? `<button class="btn wide" style="margin-top:6px" data-fyall="1">Все места · ${L.length}</button>` : ''}</div>`;
 }
 function fameClick(e) {
   const F = S.fame; if (!F) return;
   let el;
   if ((el = e.target.closest('[data-fall]'))) { S.fameAll = true; renderFame(); return; }
+  if ((el = e.target.closest('[data-fyall]'))) { S.fameYearAll = true; haptic('light'); renderFame(); return; }
+  if ((el = e.target.closest('[data-fyr]'))) { S.fameYear = +el.dataset.fyr; haptic('light'); renderFame(); return; }
+  if ((el = e.target.closest('[data-fyl]'))) {
+    const [yy, pl] = el.dataset.fyl.split(':').map(Number), y = (F.years || []).find(x => x.year === yy), t = y && y.list[pl - 1];
+    if (t && t.link) { haptic('light'); openLink(t.link); } return;
+  }
   if ((el = e.target.closest('[data-fgo]'))) { haptic('light'); S.month = el.dataset.fgo; renderMonths(); loadTop(S.month); window.scrollTo(0, 0); return; }
   if ((el = e.target.closest('[data-fat]'))) {
     const [i, k] = el.dataset.fat.split(':').map(Number), t = F.artists[i].tracks[k];
@@ -1374,7 +1421,7 @@ function mockApi(a, d) {
   const wait = v => new Promise(r => setTimeout(() => r(Object.assign({ ok:true }, v)), 250));
   const user = { id:'1', username:'demo', name:'Демо Зритель' };
   const cur = { row:12, title:'Застывший космос', artist:'PORT', type:'Из чата', pop:false, streamNo:4, total:182, so:8.1, rank:3,
-    avg:[7.5,8.5,7.5,8.5,8.5], viewers:[8.2,8.9,7.6,9.1,8.4], medals:[1,0,0], botVotes:12, cvh:0, mine:false, code:'KX4P', canVote:true, myVote:null,
+    avg:[7.5,8.5,7.5,8.5,8.5], viewers:[8.2,8.9,7.6,9.1,8.4], medals:[1,0,0,[[2025,1]]], botVotes:12, cvh:0, mine:false, code:'KX4P', canVote:true, myVote:null,
     since:(S.mockSince = S.mockSince || Date.now() - 20000), ptsDone:!!S.mockLiveDone,
     judges:[{ name:'Саша', scores:[8,9,7,8,9], done:true }, { name:'Влада', scores:[7,8,8,9,8], done:true }, { name:'Игорь', scores:[8,'','','',''], done:false }],
     twitch:{ active:true, crit:'Музыка', left:23 } };
@@ -1397,7 +1444,8 @@ function mockApi(a, d) {
     const who = {};
     M.forEach(m => m.top.forEach(t => t.artist.split(/,\s*/).forEach(n => { const a = who[n] || (who[n] = { name:n, m:[0,0,0], tracks:[] }); a.m[t.place - 1]++; a.tracks.push(Object.assign({ mid:m.id, month:m.label }, t)); })));
     const A = Object.values(who).sort((x, y) => y.m[0] - x.m[0] || y.m[1] - x.m[1] || y.m[2] - x.m[2]); A.forEach((a, i) => a.rank = i + 1);
-    return wait({ fame:{ months:M, artists:A } });
+const YRS = [{ year:2025, fan:5, list:[["Ангел", "Bruised", "https://www.youtube.com/live/iZDBeB4zWhk?si=7gz4wM4AtS3OVnrD&t=3921"], ["Искандер Суворов", "Не каждый понедельник", "https://t.me/c/2531257887/1119"], ["AndYes", "Дримкор", "https://t.me/c/2531257887/2315"], ["paromatic", "monolog17", "https://youtu.be/YDDBbrpVYbM?si=-CS0SX3IVo3Awcya&t=10967"], ["Extetti, Axxolotl", "что меня не убивает", "https://music.yandex.ru/track/140566076?utm_source=web&utm_medium=copy_link"], ["HOTEL FANTOME", "HOTSPOT", "https://music.yandex.ru/track/97257567?utm_source=web&utm_medium=copy_link"], ["UMGV records", "Знак", "https://www.youtube.com/live/pZer4Daz53M?si=aKkRuZFE2fKFbFjt&t=3895"], ["Whatever", "Heaven is the hell", "https://www.youtube.com/watch?v=AlatsMRfenc&list=RDAlatsMRfenc&start_radio=1"], ["Axxolotl, Andrew Lost", "Clockwork", "https://music.yandex.ru/album/29065763?utm_source=web&utm_medium=copy_link"], ["Axxolotl, ren9", "Diffusion", "https://www.youtube.com/live/wzxmg9HInGQ?si=c_owGyHD4HsB3XfI&t=6907"], ["Dubsane", "Ну и что", "https://music.yandex.ru/album/37080827/track/140233053"], ["Nebraska, ВЫДРА", "Рот Анимешницы", "https://music.yandex.ru/album/33648871/track/132039345?utm_source=web&utm_medium=copy_link"], ["paromatic", "59", "https://t.me/c/2531257887/106"], ["setinai, kourumy", "сгораю", "https://www.youtube.com/live/saoGl4wUspk?si=e8ii3ypTqp5diQqe&t=6256"], ["Symbol Cult", "Haze", "https://music.yandex.ru/album/37786754"], ["Искандер Суворов", "Superposition", "https://www.youtube.com/live/ENKcFbHzVs0?si=-H-T3lFq5oLFPxyl&t=7258"]].map((x, i) => ({ place:i + 1, artist:x[0], title:x[1], link:x[2] })) }];
+    return wait({ fame:{ months:M, artists:A, years:YRS } });
   }
   if (a === 'track') return wait({ track:{ type:'Бот ТГ', cover:'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#8b45ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="120" fill="#140629"/><circle cx="200" cy="200" r="30" fill="#ffc35a"/></svg>'), media:{ kind:'audio', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
     judges:[{ name:'Саша', scores:[10,9,10,9,8] }, { name:'Влада', scores:[9,10,9,9,10] }, { name:'Игорь', scores:[10,10,9,8,9] }, { name:'Зрители', viewers:true, scores:[9.2,8.8,9.4,9,9.6] }] } });
