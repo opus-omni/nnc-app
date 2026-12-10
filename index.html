@@ -64,6 +64,13 @@
   .tag.mine{background:rgba(95,227,192,.15);color:var(--teal);border-color:rgba(95,227,192,.45)}
   .empty{text-align:center;padding:26px 10px;color:var(--muted)}
   .empty .ico{font-size:40px;margin-bottom:8px;filter:grayscale(.2)}
+  .i{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .empty .ico .i{width:44px;height:44px;stroke-width:1.5;color:var(--accent-hi)}
+  .drop .ic .i{width:22px;height:22px}
+  .x{display:grid;place-items:center}
+  .i.live{color:#ff4d6d}
+  .i.md1{color:var(--gold)} .i.md2{color:#dfe4ee} .i.md3{color:#e3a06e}
+  .mc .i{width:1.05em;height:1.05em}
   .err{color:var(--warn)}
   .skel{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--panel2),#33186a,var(--panel2));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
   @keyframes sk{to{background-position:-200% 0}}
@@ -287,7 +294,7 @@
   <section class="page on" id="p-now"><div id="now"><div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:80%;height:26px"></div><div class="skel"></div></div></div><div id="vote"></div><div id="next"></div><div id="stream"></div></section>
   <section class="page" id="p-queue"><div id="queue"></div></section>
   <section class="page" id="p-add"><div id="add"></div></section>
-  <section class="page" id="p-top"><div class="srch" id="srch"><input class="in" id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Поиск по всем месяцам"><button id="sqx" aria-label="Очистить">✕</button></div><div class="months" id="months"></div><div id="top"></div><div id="sres"></div></section>
+  <section class="page" id="p-top"><div class="srch" id="srch"><input class="in" id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Поиск по всем месяцам"><button id="sqx" aria-label="Очистить"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="months" id="months"></div><div id="top"></div><div id="sres"></div></section>
   <section class="page" id="p-me"><div id="me"></div></section>
 </div>
 
@@ -333,6 +340,37 @@ document.getElementById('pattern').textContent = 'НОУНЕЙМ ЧАРТ '.repe
 /* ===== помощники ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+/* ===== иконки (в стиле нижнего меню) ===== */
+const IC = {
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  star:'<path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1 6L12 17l-5.4 2.8 1-6-4.3-4.2 6-.9z"/>',
+  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/>',
+  signal:'<path d="M4.5 9.5a10.5 10.5 0 0 1 15 0M7.5 13a6 6 0 0 1 9 0"/><circle cx="12" cy="17" r="1.3"/><path d="M3 3l18 18"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  dot:'<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>',
+  play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  phones:'<path d="M3.5 17v-4.5a8.5 8.5 0 0 1 17 0V17"/><rect x="2.5" y="13.5" width="5" height="7" rx="2"/><rect x="16.5" y="13.5" width="5" height="7" rx="2"/>',
+  moon:'<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/>',
+  twitch:'<path d="M4.5 3.5h16v10.5l-4.5 4.5h-4l-3 3H7v-3H4.5z"/><path d="M11 8v4M15.5 8v4"/>',
+  medal:'<circle cx="12" cy="15" r="6"/><path d="M8.6 10.2 6 3h4l2 4.5L14 3h4l-2.6 7.2"/><path d="M12 12.6v4.8" stroke-width="2.2"/>',
+  pencil:'<path d="M16.5 3.5a2.6 2.6 0 0 1 3.7 3.7L8 19.4l-4.5 1.1 1.1-4.5z"/><path d="M14.5 5.5l4 4"/>',
+  inbox:'<path d="M22 12.5h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7.5V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.5z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  crown:'<path d="M3.5 7.5l4.5 4 4-7 4 7 4.5-4-2 11.5h-13z"/>',
+  share:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"/>',
+  download:'<path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20.5h15"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="9" cy="9" r="2"/><path d="M21 15.5l-5-5L5.5 21"/>',
+  link:'<path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/>',
+  upload:'<path d="M12 19V5.5M6 11.5l6-6 6 6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/>',
+};
+const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const fmt = (v, d) => v == null || v === '' || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 1 : d).replace('.', ',');
 const avg = a => { const x = (a || []).filter(v => typeof v === 'number'); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
 const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return m > 10 && m < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
@@ -342,9 +380,9 @@ function toast(t, bad) { const e = $('toast'); e.textContent = t; e.className = 
 function typeCls(t) { t = String(t || ''); return /донат/i.test(t) ? 'dn' : /за\s*балл/i.test(t) ? 'tw' : /из\s*чата/i.test(t) ? 'cp' : /^\s*поп\s*$/i.test(t) ? 'pp' : ''; }
 function typeTag(t, pop) {
   const c = pop ? 'pp' : typeCls(t);
-  if (pop) return '<span class="tag pp">♪ Поп · вне чарта</span>';
+  if (pop) return '<span class="tag pp">' + ic('note') + ' Поп · вне чарта</span>';
   if (!t) return '';
-  return `<span class="tag ${c}">${c === 'dn' ? '★ ' : c === 'cp' ? '💬 ' : ''}${esc(t)}</span>`;
+  return `<span class="tag ${c}">${c === 'dn' ? ic('star') + ' ' : c === 'cp' ? ic('chat') + ' ' : ''}${esc(t)}</span>`;
 }
 function openLink(u) { try { if (TG && TG.openLink) return TG.openLink(u); } catch (e) {} window.open(u, '_blank'); }
 
@@ -392,7 +430,7 @@ async function boot() {
     const sh = new URLSearchParams(location.search).get('share');   // кнопка «Картинка для сторис» из уведомления бота
     if (sh) openShare({ code: sh });
   } catch (e) {
-    $('now').innerHTML = `<div class="card empty"><div class="ico">📡</div>Не получилось связаться с чартом.<div class="small err" style="margin-top:6px">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="boot()">Повторить</button></div>`;
+    $('now').innerHTML = `<div class="card empty"><div class="ico">${ic('signal')}</div>Не получилось связаться с чартом.<div class="small err" style="margin-top:6px">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="boot()">Повторить</button></div>`;
   }
   setInterval(() => { if (document.visibilityState === 'visible' && S.tab === 'now') refreshNow(); }, POLL_MS);
   setInterval(() => { if (document.visibilityState === 'visible' && S.tab === 'queue') loadQueue(true); }, POLL_MS * 2);
@@ -436,9 +474,9 @@ function renderStream() {
   const s = S.stream;
   if (!s) { $('stream').innerHTML = ''; return; }
   const live = !!(S.now && S.now.live);
-  const sch = s.schedule || s.twitch ? `<div class="card"><h2>${live ? '🔴 Стрим идёт прямо сейчас' : '📅 Расписание стримов'}</h2>
+  const sch = s.schedule || s.twitch ? `<div class="card"><h2>${live ? ic('dot', 'live') + ' Стрим идёт прямо сейчас' : ic('cal') + ' Расписание стримов'}</h2>
     ${s.schedule ? `<div class="sched">${esc(s.schedule)}</div>` : ''}
-    ${s.twitch ? `<button class="btn ${live ? 'primary' : ''} wide" style="margin-top:${s.schedule ? 12 : 0}px" onclick="openLink(S.stream.twitch)">▶ ${live ? 'Смотреть на Twitch' : 'Канал на Twitch'}</button>` : ''}</div>` : '';
+    ${s.twitch ? `<button class="btn ${live ? 'primary' : ''} wide" style="margin-top:${s.schedule ? 12 : 0}px" onclick="openLink(S.stream.twitch)">${ic('play')} ${live ? 'Смотреть на Twitch' : 'Канал на Twitch'}</button>` : ''}</div>` : '';
   const L = s.last;
   let last = '';
   if (L && (L.n || L.list.length)) {
@@ -446,7 +484,7 @@ function renderStream() {
     const best = num.length > 1 ? num.reduce((a, b) => b.pts > a.pts ? b : a) : null;
     const d = new Date(L.at).toLocaleDateString('ru-RU', { day:'numeric', month:'long' });
     last = `<div class="card"><h2>Итоги прошлого стрима</h2><div class="small muted" style="margin:-6px 0 10px">${d} · оценили ${L.n} ${plural(L.n, 'трек', 'трека', 'треков')}${L.list.some(x => x.row) ? ' · места — в чарте месяца на сегодня' : ''}</div>
-      ${best ? `<div class="best" style="margin:0 0 10px"><div class="small muted">🏆 Лучший трек стрима</div><div style="font-size:17px;margin-top:2px">${esc(best.artist)} — ${esc(best.title)}</div><div class="small">${best.pts} баллов${best.place ? ' · #' + best.place + ' в месяце' : ''}</div></div>` : ''}
+      ${best ? `<div class="best" style="margin:0 0 10px"><div class="small muted">${ic('trophy')} Лучший трек стрима</div><div style="font-size:17px;margin-top:2px">${esc(best.artist)} — ${esc(best.title)}</div><div class="small">${best.pts} баллов${best.place ? ' · #' + best.place + ' в месяце' : ''}</div></div>` : ''}
       ${L.list.length ? `<div class="list">${L.list.map((x, i) => `<div class="it ${x.row ? 'tap' : ''}" data-ls="${i}"><div class="n">${i + 1}</div><div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts === '-' ? 'Поп' : x.pts == null ? '—' : x.pts}</b>${x.place ? '#' + x.place : x.pts === '-' ? 'вне чарта' : ''}</div></div>`).join('')}</div>` : ''}</div>`;
   }
   $('stream').innerHTML = sch + last;
@@ -459,7 +497,7 @@ $('stream').addEventListener('click', e => {
 function renderNow() {
   const n = S.now, c = n && n.current;
   if (!c) {
-    $('now').innerHTML = `<div class="card empty"><div class="ico">${n && n.live ? '🎧' : '🌙'}</div>${n && n.hidden ? 'Ведущий готовит следующий трек…' : n && n.live ? 'Сейчас между треками — скоро начнём оценивать следующий' : 'Сейчас стрим не идёт'}
+    $('now').innerHTML = `<div class="card empty"><div class="ico">${ic(n && n.live ? 'phones' : 'moon')}</div>${n && n.hidden ? 'Ведущий готовит следующий трек…' : n && n.live ? 'Сейчас между треками — скоро начнём оценивать следующий' : 'Сейчас стрим не идёт'}
       <div class="small" style="margin-top:6px">${n && n.stream && n.stream.rated ? 'За этот стрим оценено ' + n.stream.rated + ' ' + plural(n.stream.rated, 'трек', 'трека', 'треков') : 'Загляните в очередь или топ месяца'}</div></div>`;
     return;
   }
@@ -474,13 +512,13 @@ function renderNow() {
   const vw = (c.viewers || []).some(v => v !== '' && v != null) ? row('Зрители', c.viewers, 'vw') : '';
   const avgRow = c.avg && c.avg.some(v => v != null) && c.judges.filter(j => j.done).length > 1 ? `<tr class="avg"><td class="nm">Среднее</td>${c.avg.map(v => `<td>${fmt(v)}</td>`).join('')}<td>${fmt(c.so)}</td></tr>` : '';
   const doneN = c.judges.filter(j => j.done).length;
-  const tw = c.twitch && c.twitch.active ? `<div class="twv">🟣 В Twitch идёт голосование: <b>${esc(c.twitch.crit)}</b>${c.twitch.left ? ' · ещё ' + c.twitch.left + ' с' : ''}</div>` : '';
+  const tw = c.twitch && c.twitch.active ? `<div class="twv">${ic('twitch')} В Twitch идёт голосование: <b>${esc(c.twitch.crit)}</b>${c.twitch.left ? ' · ещё ' + c.twitch.left + ' с' : ''}</div>` : '';
   const cv = S.covers[c.row + '|' + c.title];
   $('now').innerHTML = `<div class="card now ${tcls ? 't-' + tcls : ''}"><div class="glow"></div>
     <div class="nowtop">
       <div class="vinyl ${cv ? 'has' : ''}" id="vinyl"><div class="rec"></div><div class="sl" style="${cv ? `background-image:url('${cv.replace(/'/g, '%27')}')` : ''}"></div></div>
       <div class="nowinfo">
-        <div class="tags">${typeTag(c.type, c.pop)}${c.mine ? '<span class="tag mine">★ ваш трек</span>' : ''}${c.medals ? medalTag(c.medals) : ''}</div>
+        <div class="tags">${typeTag(c.type, c.pop)}${c.mine ? '<span class="tag mine">' + ic('star') + ' ваш трек</span>' : ''}${c.medals ? medalTag(c.medals) : ''}</div>
         <div class="artist">${esc(c.artist)}</div>
         <div class="title">${esc(c.title)}</div>
         <div class="sub">${c.streamNo ? 'Трек №' + c.streamNo + ' за стрим · ' : ''}оценили ${doneN}/${c.judges.length}${c.botVotes ? ' · зрителей: ' + c.botVotes : ''}</div>
@@ -499,7 +537,7 @@ function renderNow() {
   </div>`;
   if (!cv) loadCover(c);
 }
-function medalTag(m) { const g = m[0] ? '🥇×' + m[0] : m[1] ? '🥈×' + m[1] : '🥉×' + m[2]; return `<span class="tag" title="Призовые места в прошлых месяцах">${g}</span>`; }
+function medalTag(m) { const k = m[0] ? 0 : m[1] ? 1 : 2, g = ic('medal', 'md' + (k + 1)) + '×' + m[k]; return `<span class="tag" title="Призовые места в прошлых месяцах">${g}</span>`; }
 async function loadCover(c, tries) {
   tries = tries || 0;
   const k = c.row + '|' + c.title;
@@ -550,7 +588,7 @@ async function sendVote(t, id) {
   const b = $(id + 'Send'); b.disabled = true; b.textContent = 'Отправляю…';
   try {
     await api('vote', { row: t.row, title: t.title, scores: S.picks });
-    haptic('ok'); toast('Оценка принята — она попадёт в строку «Зрители» 💜');
+    haptic('ok'); toast('Оценка принята — она попадёт в строку «Зрители»');
     S.editVote = false;
     if (id === 'nv') { if (S.now.current) S.now.current.myVote = S.picks.slice(); S.voteRow = null; renderVote(); refreshNow(); }
     else { closeSheet(); delete S.tops.cur; loadTop('cur'); }
@@ -577,16 +615,16 @@ function renderQueue() {
   const q = S.queue || [];
   const mine = q.filter(t => t.mine);
   const don = mine.length && S.cfg.daMin ? `<div class="card" style="border-color:rgba(255,195,90,.5)"><h2 style="color:var(--gold)">Ваши треки в очереди</h2>
-    ${mine.map(t => `<div class="small" style="margin-bottom:6px;display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0">№${t.q} · ${esc(t.artist)} — ${esc(t.title)}${t.code ? ` · код <b style="color:var(--gold)">#${esc(t.code)}</b>` : ''}</span><button class="btn sm" onclick="openEdit({ row:${t.row}, rowTitle:${esc(JSON.stringify(t.title))}, q:${t.q}, cur:{ artist:${esc(JSON.stringify(t.artist))}, title:${esc(JSON.stringify(t.title))} } })">✏️</button></div>`).join('')}
+    ${mine.map(t => `<div class="small" style="margin-bottom:6px;display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0">№${t.q} · ${esc(t.artist)} — ${esc(t.title)}${t.code ? ` · код <b style="color:var(--gold)">#${esc(t.code)}</b>` : ''}</span><button class="btn sm" onclick="openEdit({ row:${t.row}, rowTitle:${esc(JSON.stringify(t.title))}, q:${t.q}, cur:{ artist:${esc(JSON.stringify(t.artist))}, title:${esc(JSON.stringify(t.title))} } })">${ic('pencil')}</button></div>`).join('')}
     <div class="small muted" style="margin-top:8px">Чтобы поднять трек, задонатьте от ${S.cfg.daMin} ₽ и напишите в сообщении код трека.</div>
-    ${S.cfg.donate ? `<button class="btn wide" style="margin-top:10px" onclick="openLink('${esc(S.cfg.donate)}')">★ Поднять трек донатом</button>` : ''}</div>` : '';
+    ${S.cfg.donate ? `<button class="btn wide" style="margin-top:10px" onclick="openLink('${esc(S.cfg.donate)}')">${ic('star')} Поднять трек донатом</button>` : ''}</div>` : '';
   $('queue').innerHTML = don + `<div class="card"><h2>В очереди · ${q.length} ${plural(q.length, 'трек', 'трека', 'треков')}</h2>
-    ${q.length ? `<div class="list">${q.map(itemQ).join('')}</div>` : '<div class="empty"><div class="ico">📭</div>Очередь пуста — самое время отправить свой трек</div>'}</div>`;
+    ${q.length ? `<div class="list">${q.map(itemQ).join('')}</div>` : '<div class="empty"><div class="ico">' + ic('inbox') + '</div>Очередь пуста — самое время отправить свой трек</div>'}</div>`;
 }
 
 /* ===== топ ===== */
 function renderMonths() {
-  $('months').innerHTML = `<button data-m="fame" class="fame ${S.month === 'fame' ? 'on' : ''}">🏆 Зал славы</button>` +
+  $('months').innerHTML = `<button data-m="fame" class="fame ${S.month === 'fame' ? 'on' : ''}">${ic('trophy')} Зал славы</button>` +
     (S.months || [{ id:'cur', label:'Этот месяц' }]).map(m => `<button data-m="${esc(m.id)}" class="${m.id === S.month ? 'on' : ''}">${esc(m.label)}</button>`).join('');
   $('months').querySelectorAll('button').forEach(b => b.onclick = () => { haptic('light'); S.month = b.dataset.m; renderMonths(); loadTop(S.month); });
 }
@@ -599,14 +637,14 @@ async function loadTop(id) {
 }
 function renderTop(t) {
   const L = t.list || [];
-  if (!L.length) { $('top').innerHTML = `<div class="card empty"><div class="ico">🏆</div>${t.id === 'cur' ? 'В этом месяце ещё ничего не оценили' : 'В этом месяце нет данных'}</div>`; return; }
+  if (!L.length) { $('top').innerHTML = `<div class="card empty"><div class="ico">${ic('trophy')}</div>${t.id === 'cur' ? 'В этом месяце ещё ничего не оценили' : 'В этом месяце нет данных'}</div>`; return; }
   const pod = L.slice(0, 3), P = [pod[1], pod[0], pod[2]].filter(Boolean);
   const podium = pod.length === 3 ? `<div class="podium">${P.map(x => `<div class="pod p${x.place} ${x.mine ? 'mine' : ''}" data-ti="${L.indexOf(x)}"><div class="medal p${x.place}">${x.place}</div><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="p">${x.pts == null ? '—' : x.pts}</div><div class="small muted">СО ${fmt(x.so)}</div></div>`).join('')}</div>` : '';
   const rest = pod.length === 3 ? L.slice(3) : L;
   $('top').innerHTML = podium + `<div class="card"><h2>${esc(t.label)} · ${L.length} ${plural(L.length, 'трек', 'трека', 'треков')}</h2>${t.id === 'cur' && t.canVote ? '<div class="small muted" style="margin:-6px 0 10px">Нажмите на трек — оценки жюри и прослушивание. Оценить можно любой трек этого месяца.</div>' : '<div class="small muted" style="margin:-6px 0 10px">Нажмите на трек — оценки жюри и прослушивание</div>'}
     <div class="list">${(t.id === 'cur' ? L : rest).map(x => {
       const md = x.place <= 3 ? `<div class="medal p${x.place}">${x.place}</div>` : `<div class="medal px">${x.place}</div>`;
-      const rb = t.id === 'cur' && t.canVote && x.canVote ? `<button class="rate ${x.myVote ? 'done' : ''}" onclick="event.stopPropagation();rateSheet(${x.row})">${x.myVote ? fmt(avg(x.myVote)) + ' ✎' : 'Оценить'}</button>` : '';
+      const rb = t.id === 'cur' && t.canVote && x.canVote ? `<button class="rate ${x.myVote ? 'done' : ''}" onclick="event.stopPropagation();rateSheet(${x.row})">${x.myVote ? fmt(avg(x.myVote)) + ' ' + ic('pencil') : 'Оценить'}</button>` : '';
       return `<div class="it tap ${x.mine ? 'mine' : ''}" data-ti="${L.indexOf(x)}">${md}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>СО ${fmt(x.so)}</div>${rb}</div>`;
     }).join('')}</div></div>`;
 }
@@ -634,8 +672,8 @@ async function doSearch() {
 function renderSearch() {
   const r = S.sres, L = r.list;
   $('sres').innerHTML = `<div class="card"><h2>${L.length ? 'Нашлось ' + r.total + ' ' + plural(r.total, 'трек', 'трека', 'треков') : 'Поиск'}</h2>${r.total > L.length ? `<div class="small muted" style="margin:-6px 0 10px">Показаны первые ${L.length} — уточните запрос</div>` : ''}
-    ${L.length ? `<div class="list">${L.map((x, i) => `<div class="it tap" data-si="${i}">${x.place ? `<div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div>` : `<div class="medal px">${x.q ? '⏳' : '·'}</div>`}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="small muted">${esc(x.label)}${x.q ? ' · в очереди №' + x.q : x.pop ? ' · Поп, вне чарта' : ''}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>${x.so != null ? 'СО ' + fmt(x.so) : ''}</div></div>`).join('')}</div>`
-      : `<div class="empty"><div class="ico">🔍</div>По «${esc(r.q)}» ничего не нашлось</div>`}</div>`;
+    ${L.length ? `<div class="list">${L.map((x, i) => `<div class="it tap" data-si="${i}">${x.place ? `<div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div>` : `<div class="medal px">${x.q ? ic('clock') : '·'}</div>`}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div><div class="small muted">${esc(x.label)}${x.q ? ' · в очереди №' + x.q : x.pop ? ' · Поп, вне чарта' : ''}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>${x.so != null ? 'СО ' + fmt(x.so) : ''}</div></div>`).join('')}</div>`
+      : `<div class="empty"><div class="ico">${ic('search')}</div>По «${esc(r.q)}» ничего не нашлось</div>`}</div>`;
 }
 $('sres').addEventListener('click', e => {
   const el = e.target.closest('[data-si]'); if (!el || !S.sres) return;
@@ -653,10 +691,10 @@ async function fetchCritics() {
 function critCard() {
   const C = S.crit; if (!C) return '';
   const m = C.me;
-  if (!m) return `<div class="card"><h2>🎯 Я как критик</h2><div class="small muted">Оценивайте треки, пока они звучат на стриме — во вкладке «Стрим» или в боте. Когда жюри выставит оценки, здесь появится, насколько вы с ним совпали, и какое у вас место среди зрителей за месяц.</div></div>`;
-  return `<div class="card"><h2>🎯 Я как критик · этот месяц</h2>
+  if (!m) return `<div class="card"><h2>${ic('target')} Я как критик</h2><div class="small muted">Оценивайте треки, пока они звучат на стриме — во вкладке «Стрим» или в боте. Когда жюри выставит оценки, здесь появится, насколько вы с ним совпали, и какое у вас место среди зрителей за месяц.</div></div>`;
+  return `<div class="card"><h2>${ic('target')} Я как критик · этот месяц</h2>
     <div class="grid" style="margin-top:4px"><div class="st"><b>${pct(m.acc)}</b><small>совпадение с жюри</small></div><div class="st"><b>${m.n}</b><small>${plural(m.n, 'трек', 'трека', 'треков')} сравнено</small></div>
-      <div class="st"><b>${m.place ? '#' + m.place + (m.place === 1 ? ' 👑' : '') : '—'}</b><small>${m.place ? 'место среди ' + C.rated + ' ' + plural(C.rated, 'зрителя', 'зрителей', 'зрителей') : 'ещё ' + m.need + ' ' + plural(m.need, 'трек', 'трека', 'треков') + ' до места'}</small></div></div>
+      <div class="st"><b>${m.place ? '#' + m.place + (m.place === 1 ? ' ' + ic('crown', 'md1') : '') : '—'}</b><small>${m.place ? 'место среди ' + C.rated + ' ' + plural(C.rated, 'зрителя', 'зрителей', 'зрителей') : 'ещё ' + m.need + ' ' + plural(m.need, 'трек', 'трека', 'треков') + ' до места'}</small></div></div>
     <div class="small muted" style="margin:10px 0 6px">В среднем расходитесь с жюри на ${fmt(m.diff, 1)} балла по критерию</div>
     <div class="list">${m.tracks.slice(0, 10).map(t => `<div class="it"><div class="t"><div class="a">${esc(t.artist)}</div><div class="b">${esc(t.title)}</div><div class="small muted">вы ${fmt(t.my)} · жюри ${fmt(t.jury)}</div></div><div class="r"><b>${t.acc}%</b></div></div>`).join('')}</div></div>`;
 }
@@ -669,7 +707,7 @@ function shareMine(i) {
 async function openShare(arg) {
   haptic('light');
   S.shareUrl = null; S.shareCanvas = null;
-  openSheet(`<div class="hd"><div class="title" style="font-size:20px">Картинка для сторис</div><button class="x" onclick="closeSheet()">✕</button></div><div id="shBody"><div class="skel" style="height:420px;margin-top:12px;border-radius:16px"></div></div>`);
+  openSheet(`<div class="hd"><div class="title" style="font-size:20px">Картинка для сторис</div><button class="x" onclick="closeSheet()">${ic('x')}</button></div><div id="shBody"><div class="skel" style="height:420px;margin-top:12px;border-radius:16px"></div></div>`);
   try {
     const d = (await api('card', arg)).card;
     const cv = await drawCard(d);
@@ -678,8 +716,8 @@ async function openShare(arg) {
     const story = can && TG && TG.shareToStory && v('7.8');
     if (!$('shBody')) return;
     $('shBody').innerHTML = `<img class="shimg" src="${cv.toDataURL('image/jpeg', .9)}" alt="">
-      ${story ? '<button class="btn primary wide" id="shStory" onclick="shareStory()">📲 Выложить в сторис</button>' : ''}
-      ${can ? `<button class="btn wide" id="shSave" style="margin-top:8px" onclick="shareSave()">💾 Сохранить картинку</button>` : ''}
+      ${story ? '<button class="btn primary wide" id="shStory" onclick="shareStory()">' + ic('share') + ' Выложить в сторис</button>' : ''}
+      ${can ? `<button class="btn wide" id="shSave" style="margin-top:8px" onclick="shareSave()">${ic('download')} Сохранить картинку</button>` : ''}
       <div class="small muted" style="margin-top:8px">${can ? 'Или зажмите картинку, чтобы сохранить.' : 'Зажмите картинку, чтобы сохранить. Выложить в сторис можно, открыв приложение из бота.'}</div>`;
   } catch (e) { if ($('shBody')) $('shBody').innerHTML = `<div class="err small" style="margin-top:12px">${esc(e.message)}</div>`; }
 }
@@ -702,82 +740,128 @@ function shareSave() {
     else openLink(s.url);
   });
 }
-/** Рисуем 1080×1920: обложка, исполнитель, название, баллы, место и оценки жюри по критериям. */
+/** Рисуем 1080×1920. С обложкой — постер (обложка во всю ширину, пластинка по центру), без обложки — карточка с пластинкой. */
 async function drawCard(d) {
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const c = cv.getContext('2d');
-  try { await document.fonts.load("80px 'Mazut SP'"); } catch (e) {}
-  const BR = "'Mazut SP','Russo One',sans-serif", SANS = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+  try { await Promise.all([document.fonts.load("80px 'Mazut SP'"), document.fonts.load("40px 'Russo One'")]); } catch (e) {}
+  const BR = "'Mazut SP','Russo One',sans-serif", RU = "'Russo One',sans-serif";
+  const fmt = v => v == null ? '—' : Number(v).toFixed(1).replace('.', ',');
   const img = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-  const cover = await img(d.cover);
   const lv = getComputedStyle(document.documentElement).getPropertyValue('--logo');
-  const logo = await img((String(lv).match(/url\(["']?(data:[^"')]+)["']?\)/) || [])[1]);
-  const crop = (im, x, y, w, h) => { const s = Math.min(im.width, im.height); c.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, x, y, w, h); };
-  const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
-  const fit = (t, maxW, px, font, min) => { do { c.font = px + 'px ' + font; if (c.measureText(t).width <= maxW) return px; px -= 4; } while (px > min); c.font = min + 'px ' + font; return min; };
-  const ell = (t, maxW) => { if (c.measureText(t).width <= maxW) return t; while (t && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
-  // фон: фирменный градиент + размытая обложка
-  let g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b0c5c'); g.addColorStop(.5, '#150630'); g.addColorStop(1, '#07020f');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  if (cover) {
-    const sm = document.createElement('canvas'); sm.width = sm.height = 18;   // размытие через уменьшение — работает и на iPhone
-    const s = Math.min(cover.width, cover.height); sm.getContext('2d').drawImage(cover, (cover.width - s) / 2, (cover.height - s) / 2, s, s, 0, 0, 18, 18);
-    c.save(); c.globalAlpha = .6; c.imageSmoothingEnabled = true; c.drawImage(sm, -300, -200, W + 600, W + 600); c.restore();
+  const A = { cover: await img(d.cover), logo: await img((String(lv).match(/url\(["']?(data:[^"')]+)["']?\)/) || [])[1]) };
+  d = Object.assign({}, d, { max: d.max || 250, crit: d.crit || [], label: d.label || '' });
+  function kit(c) {
+    const K = {};
+    K.rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    K.crop = (im, x, y, w, h) => { const s = Math.min(im.width, im.height); c.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, x, y, w, h); };
+    K.fit = (t, maxW, px, font, min) => { do { c.font = px + 'px ' + font; if (c.measureText(t).width <= maxW) return px; px -= 2; } while (px > min); c.font = min + 'px ' + font; return min; };
+    K.ell = (t, maxW) => { if (c.measureText(t).width <= maxW) return t; while (t && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+    K.lines = (t, maxW, n) => { if (c.measureText(t).width <= maxW) return [t]; const w = t.split(/\s+/), out = []; let a = '';
+      w.forEach(x => { const tt = a ? a + ' ' + x : x; if (c.measureText(tt).width > maxW && a) { out.push(a); a = x; } else a = tt; }); if (a) out.push(a);
+      return out.length > n ? out.slice(0, n - 1).concat([K.ell(out.slice(n - 1).join(' '), maxW)]) : out.map(l => K.ell(l, maxW)); };
+    K.blurBg = (cover, alpha) => { if (!cover) return; const sm = document.createElement('canvas'); sm.width = sm.height = 18;
+      const s = Math.min(cover.width, cover.height); sm.getContext('2d').drawImage(cover, (cover.width - s) / 2, (cover.height - s) / 2, s, s, 0, 0, 18, 18);
+      c.save(); c.globalAlpha = alpha; c.imageSmoothingEnabled = true; c.drawImage(sm, -300, -200, W + 600, W + 600); c.restore(); };
+    K.bg = (cover) => { let g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b0c5c'); g.addColorStop(.5, '#150630'); g.addColorStop(1, '#07020f'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      K.blurBg(cover, .6); g = c.createLinearGradient(0, 400, 0, 1500); g.addColorStop(0, 'rgba(21,6,48,0)'); g.addColorStop(1, 'rgba(12,3,28,.96)'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+    K.logo = (logo, x, y, d) => { c.save(); c.beginPath(); c.arc(x + d / 2, y + d / 2, d / 2, 0, 7); c.clip();
+      if (logo) c.drawImage(logo, x, y, d, d); else { const g = c.createRadialGradient(x + d / 2, y + d / 2, 4, x + d / 2, y + d / 2, d / 2); g.addColorStop(0, '#c6a2ff'); g.addColorStop(1, '#1a0838'); c.fillStyle = g; c.fillRect(x, y, d, d); } c.restore(); };
+    K.glow = (col, b) => { c.shadowColor = col; c.shadowBlur = b; };
+    K.noGlow = () => { c.shadowBlur = 0; c.shadowOffsetY = 0; };
+    K.coverBox = (cover, logo, x, y, s, r) => { c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 60; c.shadowOffsetY = 20; K.rr(x, y, s, s, r); c.fillStyle = '#1a0838'; c.fill(); c.restore();
+      c.save(); K.rr(x, y, s, s, r); c.clip(); if (cover) K.crop(cover, x, y, s, s); else { const g = c.createRadialGradient(x + s / 2, y + s / 2, 20, x + s / 2, y + s / 2, s / 2); g.addColorStop(0, '#8b45ff'); g.addColorStop(1, '#1a0838'); c.fillStyle = g; c.fillRect(x, y, s, s); if (logo) c.drawImage(logo, x + s / 2 - s * .2, y + s / 2 - s * .2, s * .4, s * .4); } c.restore(); };
+    K.pill = (t, cx, y, px) => { c.font = px + 'px ' + RU; const w = c.measureText(t).width + px * 2, h = px * 1.9; K.rr(cx - w / 2, y, w, h, h / 2); c.fillStyle = 'rgba(139,69,255,.3)'; c.fill(); c.strokeStyle = 'rgba(185,140,255,.75)'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, cx, y + h / 2 + 2); };
+    K.heat = v => `rgba(139,92,246,${(0.18 + Math.max(0, v - 1) / 9 * 0.7).toFixed(2)})`;
+    K.tiles = (crit, x, y, w, h) => { const n = crit.length, gap = 14, tw = (w - gap * (n - 1)) / n; const SH = { 'Оригинальность':'Ориг.', 'Продакшн':'Прод.', 'Музыка':'Музыка', 'Текст':'Текст', 'Эмоции':'Эмоции' };
+      crit.forEach((k, i) => { const tx = x + i * (tw + gap); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#b9a6e8'; c.font = '30px ' + RU; c.fillText((SH[k.name] || k.name).toUpperCase(), tx + tw / 2, y);
+        K.rr(tx, y + 30, tw, h, 20); c.fillStyle = k.v == null ? 'rgba(255,255,255,.06)' : K.heat(k.v); c.fill(); c.strokeStyle = 'rgba(185,140,255,.35)'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = '#fff'; c.font = '54px ' + RU; c.fillText(fmt(k.v), tx + tw / 2, y + 30 + h / 2 + 3); }); };
+    K.bars = (crit, x, y, w, rh) => { crit.forEach((k, i) => { const yy = y + i * rh; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#b9a6e8'; c.font = '34px ' + RU; c.fillText(k.name, x, yy);
+        const bx = x + 330, bw = w - 330 - 110; K.rr(bx, yy - 12, bw, 24, 12); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
+        const g = c.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#8b45ff'); g.addColorStop(1, '#5fe3c0'); K.rr(bx, yy - 12, Math.max(24, bw * Math.min(1, (k.v || 0) / 10)), 24, 12); c.fillStyle = g; c.fill();
+        c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = '38px ' + RU; c.fillText(fmt(k.v), x + w, yy); }); };
+    K.footer = (y) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(232,221,255,.6)'; c.font = '30px ' + RU; c.fillText('Оценки жюри · @noname_chart_bot', W / 2, y); };
+    // крупный логотип: диск + «НОУНЕЙМ / ЧАРТ» в две строки, общая ширина = w
+    K.brandBlock = (logo, x, y, w, h) => { K.logo(logo, x, y, h); const tx = x + h + 30, tw = w - h - 30;
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.85)', 40);
+      const p1 = K.fit('НОУНЕЙМ', tw, Math.round(h * .48), BR, 40); c.textBaseline = 'middle'; c.fillText('НОУНЕЙМ', tx, y + h * .27);
+      c.font = p1 + 'px ' + BR; c.fillText('ЧАРТ', tx, y + h * .75); K.noGlow(); };
+    // крупный логотип в одну строку на ширину w
+    K.brandLine = (logo, cx, y, w, d) => { c.textBaseline = 'middle'; const tw = w - d - 30; const px = K.fit('НОУНЕЙМ ЧАРТ', tw, 220, BR, 40); const real = c.measureText('НОУНЕЙМ ЧАРТ').width;
+      const x0 = cx - (d + 30 + real) / 2; K.logo(logo, x0, y - d / 2, d); c.textAlign = 'left'; c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.85)', 40); c.fillText('НОУНЕЙМ ЧАРТ', x0 + d + 30, y + px * .06); K.noGlow(); };
+    return K;
   }
-  g = c.createLinearGradient(0, 500, 0, 1450); g.addColorStop(0, 'rgba(21,6,48,0)'); g.addColorStop(1, 'rgba(12,3,28,.96)');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  // шапка: логотип + название
-  c.textBaseline = 'middle'; c.textAlign = 'left';
-  c.font = '58px ' + BR; const hw = c.measureText('НОУНЕЙМ ЧАРТ').width, lx = (W - (hw + (logo ? 96 : 0))) / 2;
-  if (logo) { c.save(); c.beginPath(); c.arc(lx + 38, 130, 38, 0, 7); c.clip(); c.drawImage(logo, lx, 92, 76, 76); c.restore(); }
-  c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(169,112,255,.8)'; c.shadowBlur = 30; c.fillText('НОУНЕЙМ ЧАРТ', lx + (logo ? 96 : 0), 134); c.shadowBlur = 0;
-  // обложка
-  const cs = 620, cx = (W - cs) / 2, cy = 230;
-  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 60; c.shadowOffsetY = 20; rr(cx, cy, cs, cs, 40); c.fillStyle = '#1a0838'; c.fill(); c.restore();
-  c.save(); rr(cx, cy, cs, cs, 40); c.clip();
-  if (cover) crop(cover, cx, cy, cs, cs);
-  else { const rg = c.createRadialGradient(W / 2, cy + cs / 2, 20, W / 2, cy + cs / 2, cs / 2); rg.addColorStop(0, '#8b45ff'); rg.addColorStop(1, '#1a0838'); c.fillStyle = rg; c.fillRect(cx, cy, cs, cs);
-         if (logo) c.drawImage(logo, W / 2 - 120, cy + cs / 2 - 120, 240, 240); }
-  c.restore();
-  // исполнитель и название
-  c.textAlign = 'center';
-  c.fillStyle = '#c9b6ff'; fit(d.artist, 900, 46, SANS, 30); c.fillText(ell(d.artist, 900), W / 2, 950);
-  c.fillStyle = '#ffffff';
-  let px = fit(d.title, 940, 84, BR, 56), lines = [d.title];
-  if (c.measureText(d.title).width > 940) {
-    const w = d.title.split(/\s+/); let a = '', i = 0;
-    for (; i < w.length; i++) { const tt = (a ? a + ' ' : '') + w[i]; if (c.measureText(tt).width > 940 && a) break; a = tt; }
-    lines = [a, ell(w.slice(i).join(' '), 940)].filter(Boolean);
-  }
-  lines.slice(0, 2).forEach((l, i) => c.fillText(ell(l, 940), W / 2, 1040 + i * (px + 8)));
-  const y0 = lines.length > 1 ? 1040 + px + 8 : 1040;
-  // баллы
-  c.fillStyle = '#ffc35a'; c.shadowColor = 'rgba(255,195,90,.55)'; c.shadowBlur = 40;
-  c.font = '170px ' + BR; c.fillText(d.pts == null ? '—' : String(d.pts), W / 2, y0 + 190); c.shadowBlur = 0;
-  c.fillStyle = '#e8ddff'; c.font = '500 40px ' + SANS;
-  c.fillText('баллов из ' + (d.max || 250) + (d.so != null ? ' · средняя ' + fmt(d.so) : ''), W / 2, y0 + 300);
-  // место
-  const pl = (d.place ? '#' + d.place + (d.total ? ' из ' + d.total : '') + ' · ' : '') + d.label;
-  c.font = '600 42px ' + SANS; const pw = c.measureText(pl).width + 80, py = y0 + 360;
-  rr((W - pw) / 2, py, pw, 80, 40); c.fillStyle = 'rgba(139,69,255,.28)'; c.fill(); c.strokeStyle = 'rgba(185,140,255,.7)'; c.lineWidth = 3; c.stroke();
-  c.fillStyle = '#ffffff'; c.fillText(pl, W / 2, py + 41);
-  // оценки жюри по критериям
-  const top = py + 130, rows = (d.crit || []).filter(x => x.v != null), rh = Math.min(58, (1830 - top) / Math.max(1, rows.length));
-  rows.forEach((x, i) => {
-    const y = top + i * rh + rh / 2;
-    c.textAlign = 'left'; c.fillStyle = '#b9a6e8'; c.font = '500 36px ' + SANS; c.fillText(x.name, 120, y);
-    rr(470, y - 12, 400, 24, 12); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
-    const bw = Math.max(24, 400 * Math.min(1, x.v / 10)); g = c.createLinearGradient(470, 0, 870, 0); g.addColorStop(0, '#8b45ff'); g.addColorStop(1, '#5fe3c0');
-    rr(470, y - 12, bw, 24, 12); c.fillStyle = g; c.fill();
-    c.textAlign = 'right'; c.fillStyle = '#ffffff'; c.font = '700 38px ' + SANS; c.fillText(fmt(x.v), 960, y);
-  });
-  c.textAlign = 'center'; c.fillStyle = 'rgba(232,221,255,.6)'; c.font = '500 32px ' + SANS;
-  c.fillText('Оценки жюри · @noname_chart_bot', W / 2, 1870);
+
+  const PLC = p => p === 1 ? '#ffc35a' : p === 2 ? '#dfe4ee' : p === 3 ? '#e3a06e' : '#b98cff';
+  function kit2(c) { const K = kit(c);
+    K.cropR = (im, x, y, w, h) => { const r = w / h; let sw = im.width, sh = im.width / r; if (sh > im.height) { sh = im.height; sw = sh * r; } c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
+    // обложка на всю ширину с градиентами, как во 2-м варианте
+    K.poster = (cover, h) => { c.fillStyle = '#0d0420'; c.fillRect(0, 0, W, H);
+      if (cover) K.cropR(cover, 0, 0, W, h); else { const g = c.createRadialGradient(W / 2, h / 2, 50, W / 2, h / 2, h * .7); g.addColorStop(0, '#8b45ff'); g.addColorStop(1, '#1a0838'); c.fillStyle = g; c.fillRect(0, 0, W, h); }
+      let g = c.createLinearGradient(0, 0, 0, 460); g.addColorStop(0, 'rgba(13,4,32,.9)'); g.addColorStop(1, 'rgba(13,4,32,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 460);
+      g = c.createLinearGradient(0, h - 520, 0, h); g.addColorStop(0, 'rgba(13,4,32,0)'); g.addColorStop(1, '#0d0420'); c.fillStyle = g; c.fillRect(0, h - 520, W, 521);
+      g = c.createRadialGradient(W * .15, H * .85, 20, W * .15, H * .85, 700); g.addColorStop(0, 'rgba(139,69,255,.22)'); g.addColorStop(1, 'rgba(139,69,255,0)'); c.fillStyle = g; c.fillRect(0, h - 200, W, H); };
+    // шапка: «НОУНЕЙМ ЧАРТ» и под ним месяц тем же шрифтом
+    K.head = (label, y, w) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.9)', 44);
+      const px = K.fit('НОУНЕЙМ ЧАРТ', w, 210, BR, 60); c.fillText('НОУНЕЙМ ЧАРТ', W / 2, y);
+      K.fit(String(label || '').toUpperCase(), w * .7, Math.round(px * .5), BR, 30); c.fillText(String(label || '').toUpperCase(), W / 2, y + px * .56); K.noGlow(); return y + px * .56; };
+    // пластинка с логотипом в центре
+    K.vinyl = (logo, cx, cy, r) => { c.save(); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 50; c.shadowOffsetY = 14; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fillStyle = '#0a0612'; c.fill(); c.restore();
+      for (let q = r - 8; q > r * .36; q -= 7) { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.strokeStyle = 'rgba(255,255,255,' + ((q | 0) % 21 < 7 ? .08 : .03) + ')'; c.lineWidth = 2; c.stroke(); }
+      c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); const g = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.45, 'rgba(185,140,255,.13)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(cx - r, cy - r, 2 * r, 2 * r); c.restore();
+      K.logo(logo, cx - r * .36, cy - r * .36, r * .72); c.beginPath(); c.arc(cx, cy, r * .36, 0, 7); c.strokeStyle = 'rgba(185,140,255,.5)'; c.lineWidth = 3; c.stroke(); };
+    // баллы как во 2-м варианте + не только фиолетовая заливка
+    K.score = (d, x, y, w, h, st) => {
+      K.rr(x, y, w, h, 34); c.fillStyle = 'rgba(10,4,22,.72)'; c.fill();
+      const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(255,195,90,.16)'); g.addColorStop(.45, 'rgba(255,195,90,0)'); g.addColorStop(1, 'rgba(95,227,192,.12)'); c.fillStyle = g; c.fill();
+      const b = c.createLinearGradient(x, y, x + w, y); b.addColorStop(0, '#ffc35a'); b.addColorStop(.5, '#a970ff'); b.addColorStop(1, '#5fe3c0'); c.strokeStyle = b; c.lineWidth = 3; c.stroke();
+      let px = x + 40;
+      if (st === 'medal') { const cx = x + 40 + 70, cy = y + h / 2 - 8, col = PLC(d.place); c.save(); K.glow(col, 30); c.beginPath(); c.arc(cx, cy, 70, 0, 7); const mg = c.createRadialGradient(cx - 20, cy - 25, 5, cx, cy, 70); mg.addColorStop(0, '#fff'); mg.addColorStop(.35, col); mg.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = mg; c.fill(); c.restore();
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1a0838'; c.font = '70px ' + RU; c.fillText(d.place ? String(d.place) : '—', cx, cy + 4); c.fillStyle = '#b9a6e8'; c.font = '26px ' + RU; c.fillText(d.total ? 'из ' + d.total : '', cx, y + h - 22); px = x + 200; }
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; const ng = c.createLinearGradient(0, y + 40, 0, y + 170); ng.addColorStop(0, '#ffe3a3'); ng.addColorStop(1, '#ffab3d'); c.fillStyle = ng; K.glow('rgba(255,195,90,.45)', 30); c.font = '128px ' + RU; c.fillText(String(d.pts), px, y + 156); const pw = c.measureText(String(d.pts)).width; K.noGlow();
+      c.fillStyle = '#e8ddff'; c.font = '34px ' + RU; c.fillText('баллов из ' + d.max, px + 22 + pw, y + 95); c.fillStyle = '#b9a6e8'; c.fillText('средняя ' + fmt(d.so), px + 22 + pw, y + 143);
+      if (st !== 'medal') { c.textAlign = 'right'; c.fillStyle = PLC(d.place); K.glow(PLC(d.place), d.place && d.place <= 3 ? 26 : 0); c.font = '88px ' + RU; c.fillText(d.place ? '#' + d.place : '—', x + w - 40, y + 130); K.noGlow(); c.fillStyle = '#b9a6e8'; c.font = '30px ' + RU; c.fillText(d.total ? 'место из ' + d.total : '', x + w - 40, y + 180); }
+      // полоса «сколько из максимума»
+      const bx = px, bw = x + w - 40 - px, by = y + h - 34; K.rr(bx, by, bw, 12, 6); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
+      const pg = c.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, '#8b45ff'); pg.addColorStop(.6, '#5fe3c0'); pg.addColorStop(1, '#ffc35a'); K.rr(bx, by, Math.max(12, bw * Math.min(1, d.pts / d.max)), 12, 6); c.fillStyle = pg; c.fill(); };
+    const VC = v => v == null ? '#8f80b3' : v >= 8.5 ? '#ffc35a' : v >= 7 ? '#5fe3c0' : v >= 5 ? '#b98cff' : '#ff7d9a';
+    K.tiles = (crit, x, y, w, h) => { const n = crit.length, gap = 14, tw = (w - gap * (n - 1)) / n; const SH = { 'Оригинальность':'Ориг.', 'Продакшн':'Прод.' };
+      crit.forEach((k, i) => { const tx = x + i * (tw + gap), col = VC(k.v); c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = '#b9a6e8'; c.font = '28px ' + RU; c.fillText((SH[k.name] || k.name).toUpperCase(), tx + tw / 2, y);
+        K.rr(tx, y + 28, tw, h, 22); c.fillStyle = 'rgba(10,4,22,.72)'; c.fill();
+        const gg = c.createLinearGradient(0, y + 28, 0, y + 28 + h); gg.addColorStop(0, col + '33'); gg.addColorStop(1, col + '05'); c.fillStyle = gg; c.fill();
+        c.strokeStyle = col + '99'; c.lineWidth = 2.5; c.stroke();
+        c.fillStyle = col; K.glow(col + '88', 18); c.font = '52px ' + RU; c.fillText(fmt(k.v), tx + tw / 2, y + 28 + h * .44); K.noGlow();
+        const bx = tx + 18, bw = tw - 36, by = y + 28 + h - 22; K.rr(bx, by, bw, 8, 4); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
+        K.rr(bx, by, Math.max(8, bw * Math.min(1, (k.v || 0) / 10)), 8, 4); c.fillStyle = col; c.fill(); }); };
+    K.titles = (d, x, y, w, align) => { c.textAlign = align; c.textBaseline = 'alphabetic'; const ax = align === 'center' ? x + w / 2 : x;
+      c.fillStyle = '#d9c6ff'; K.glow('rgba(0,0,0,.6)', 18); K.fit(d.artist, w, 78, RU, 40); c.fillText(K.ell(d.artist, w), ax, y);
+      c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.6)', 30); const tp = K.fit(d.title, w, 170, BR, 84); const L = K.lines(d.title, w, 2); L.forEach((l, i) => c.fillText(l, ax, y + tp * 1.02 + i * tp * .92)); K.noGlow(); return y + tp * 1.02 + (L.length - 1) * tp * .92; };
+    return K; }
+
+  function v6(c, d, A) { const K = kit2(c); K.poster(A.cover, 1250); c.fillStyle = 'rgba(13,4,32,.45)'; c.fillRect(0, 0, W, H); K.blurBg(A.cover, .35);
+    let g = c.createLinearGradient(0, 900, 0, H); g.addColorStop(0, 'rgba(13,4,32,0)'); g.addColorStop(.4, '#0d0420'); c.fillStyle = g; c.fillRect(0, 900, W, H);
+    K.head(d.label, 160, 960);
+    const s = 560, x = 100, y = 360; K.vinyl(A.logo, x + s * .66 + s / 2, y + s / 2, s / 2); K.coverBox(A.cover, A.logo, x, y, s, 22);
+    const t6 = K.titles(d, 60, 1030, W - 120, 'center');
+    K.score(d, 60, Math.max(1290, t6 + 40), W - 120, 230, 'medal');
+    K.tiles(d.crit, 60, 1600, W - 120, 115);
+    K.footer(1865); }
+
+  function v8(c, d, A) { const K = kit2(c); K.poster(A.cover, 1040);
+    K.head(d.label, 170, 960);
+    K.vinyl(A.logo, W / 2, 1000, 150);
+    const t8 = K.titles(d, 60, 1225, W - 120, 'center');
+    K.score(d, 60, Math.max(1420, t8 + 40), W - 120, 220, 'line');
+    K.tiles(d.crit, 60, 1695, W - 120, 100);
+    K.footer(1875); }
+  (A.cover ? v8 : v6)(cv.getContext('2d'), d, A);
   return cv;
 }
 
 /* ===== зал славы ===== */
-const MEDAL = ['🥇', '🥈', '🥉'];
+const MEDAL = ['🥇', '🥈', '🥉'];   // в «Зале славы» оставлены эмодзи
 async function loadFame() {
   if (S.fame) renderFame(); else $('top').innerHTML = skel(8);
   try { const j = await api('fame'); S.fame = j.fame; if (S.month === 'fame') renderFame(); }
@@ -788,7 +872,7 @@ function mset(m) {
 }
 function renderFame() {
   const F = S.fame, A = F.artists || [], M = F.months || [];
-  if (!M.length) { $('top').innerHTML = '<div class="card empty"><div class="ico">🏆</div>Пока нет завершённых месяцев</div>'; return; }
+  if (!M.length) { $('top').innerHTML = '<div class="card empty"><div class="ico">' + ic('trophy') + '</div>Пока нет завершённых месяцев</div>'; return; }
   const show = S.fameAll ? A : A.slice(0, 15);
   const golds = A.filter(a => a.m[0]).length;
   const hero = `<div class="card fhero"><div class="cup">🏆</div><div><div class="fh-t">Зал славы</div>
@@ -831,7 +915,7 @@ S.trk = {};
 async function openTrack(t, x) {
   const key = t.id + '|' + (t.id === 'cur' ? x.row + '|' : '') + x.artist + '|' + x.title;
   S.trkKey = key;
-  const head = `<div class="hd"><div style="min-width:0"><div class="artist">${esc(x.artist)}</div><div class="title" style="font-size:21px">${esc(x.title)}</div></div><button class="x" onclick="closeSheet()">✕</button></div>
+  const head = `<div class="hd"><div style="min-width:0"><div class="artist">${esc(x.artist)}</div><div class="title" style="font-size:21px">${esc(x.title)}</div></div><button class="x" onclick="closeSheet()">${ic('x')}</button></div>
     <div class="tkv"><div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div><div><small>Баллы</small><b>${x.pts == null ? '—' : x.pts}</b></div><div><small>Средняя</small><b>${fmt(x.so)}</b></div><div><small>Месяц</small><b style="font-size:13px">${esc(t.label)}</b></div></div>`;
   openSheet('<div class="tkbg" id="tkbg"></div>' + head + `<div id="tkBody">${S.trk[key] ? '' : '<div class="skel" style="height:54px;margin-top:14px"></div><div class="skel" style="height:120px"></div>'}</div>`);
   try {
@@ -840,7 +924,7 @@ async function openTrack(t, x) {
     if (S.trkKey !== key || !$('tkBody')) return;
     S.shareArg = t.id === 'cur' ? { m:'cur', row:x.row, title:x.title, artist:x.artist } : { m:t.id, artist:x.artist, title:x.title };
     $('tkBody').innerHTML = trackPlayer(d.media) + trackScores(d.judges) +
-      (typeof x.pts === 'number' ? '<button class="btn wide" style="margin-top:14px" onclick="openShare(S.shareArg)">🖼 Картинка для сторис</button>' : '') +
+      (typeof x.pts === 'number' ? '<button class="btn wide" style="margin-top:14px" onclick="openShare(S.shareArg)">' + ic('image') + ' Картинка для сторис</button>' : '') +
       (t.id === 'cur' && t.canVote && x.canVote ? `<button class="btn primary wide" style="margin-top:14px" onclick="rateSheet(${x.row})">${x.myVote ? 'Изменить мою оценку · ' + fmt(avg(x.myVote)) : 'Оценить трек'}</button>` : '');
     bindPlayer(d.media);
     if (d.cover && $('tkbg')) {
@@ -855,7 +939,7 @@ function trackPlayer(m) {
   if (m.kind === 'audio') return `<div class="aplayer"><button class="play" id="apBtn">${ICON_PLAY}</button><div class="pmid"><div class="aprog" id="apProg"><i id="apPos"></i></div>
     <div class="ptime"><span id="apCur">0:00</span><span id="apDur">—</span></div></div></div>`;
   if (m.kind === 'frame') return `<div class="frame"><iframe src="${esc(m.src)}" height="${m.h || 166}" allow="autoplay; encrypted-media" loading="lazy"></iframe></div>`;
-  if (m.kind === 'link') { S.trkLink = m.open; return `<button class="btn wide" style="margin-top:14px" onclick="openLink(S.trkLink)">▶ Слушать по ссылке</button>`; }
+  if (m.kind === 'link') { S.trkLink = m.open; return `<button class="btn wide" style="margin-top:14px" onclick="openLink(S.trkLink)">${ic('play')} Слушать по ссылке</button>`; }
   return '<div class="small muted" style="margin-top:14px">Ссылки на трек нет</div>';
 }
 function bindPlayer(m) {
@@ -869,7 +953,7 @@ function syncAU() {
   const b = $('apBtn'); if (!b) return;
   b.innerHTML = AU.paused ? ICON_PLAY : ICON_PAUSE;
   const d = AU.duration;
-  $('apCur').textContent = tm(AU.currentTime || 0); $('apDur').textContent = isFinite(d) ? tm(d) : (AU.paused ? '—' : '♪ играет');
+  $('apCur').textContent = tm(AU.currentTime || 0); $('apDur').textContent = isFinite(d) ? tm(d) : (AU.paused ? '—' : 'играет');
   $('apPos').style.width = isFinite(d) && d > 0 ? (AU.currentTime / d * 100) + '%' : '0';
 }
 ['play','pause','timeupdate','durationchange','loadedmetadata','ended'].forEach(ev => AU.addEventListener(ev, syncAU));
@@ -888,7 +972,7 @@ function trackScores(J) {
 function rateSheet(row) {
   const t = (S.tops.cur.list || []).find(x => x.row === row); if (!t) return;
   S.picks = t.myVote ? t.myVote.slice() : [0, 0, 0, 0, 0];
-  openSheet(`<div class="hd"><div><div class="artist">${esc(t.artist)}</div><div class="title" style="font-size:20px">${esc(t.title)}</div></div><button class="x" onclick="closeSheet()">✕</button></div>
+  openSheet(`<div class="hd"><div><div class="artist">${esc(t.artist)}</div><div class="title" style="font-size:20px">${esc(t.title)}</div></div><button class="x" onclick="closeSheet()">${ic('x')}</button></div>
     <div class="small muted" style="margin-bottom:8px">Ваша оценка как пятого судьи. Повторная оценка заменит прежнюю.</div>
     ${voteForm('tv')}<button class="btn primary wide" id="tvSend" style="margin-top:12px">Отправить оценку</button>`);
   $('tvSend').onclick = () => sendVote(t, 'tv');
@@ -906,15 +990,15 @@ function renderAdd(done) {
       <div style="display:grid;gap:8px;margin-top:16px"><button class="btn primary" onclick="go('queue')">Открыть очередь</button><button class="btn" onclick="S.file=null;S.cover=null;renderAdd()">Отправить ещё</button></div></div>`;
     return;
   }
-  if (!canAct()) { $('add').innerHTML = `<div class="card empty"><div class="ico">🎵</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Отправка пока недоступна') : 'Отправить трек можно из Telegram — откройте приложение из бота'}</div>`; return; }
+  if (!canAct()) { $('add').innerHTML = `<div class="card empty"><div class="ico">${ic('note')}</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Отправка пока недоступна') : 'Отправить трек можно из Telegram — откройте приложение из бота'}</div>`; return; }
   const mb = S.cfg.uploadMb || 25;
   $('add').innerHTML = `<div class="card"><h2>Отправить трек в чарт</h2>
     <label class="f"><span>Исполнитель</span><input class="in" id="fA" maxlength="100" autocomplete="off" placeholder="Как вас подписать"></label>
     <label class="f"><span>Название трека</span><input class="in" id="fT" maxlength="100" autocomplete="off"></label>
-    <div class="seg"><button data-mode="file" class="${S.addMode === 'file' ? 'on' : ''}">🎵 Файл</button><button data-mode="link" class="${S.addMode === 'link' ? 'on' : ''}">🔗 Ссылка</button></div>
+    <div class="seg"><button data-mode="file" class="${S.addMode === 'file' ? 'on' : ''}">${ic('note')} Файл</button><button data-mode="link" class="${S.addMode === 'link' ? 'on' : ''}">${ic('link')} Ссылка</button></div>
     <div id="fSrc"></div>
     <label class="f" style="margin-top:12px"><span>Пара слов о треке (необязательно)</span><textarea class="in" id="fD" maxlength="600" placeholder="О чём трек, жанр, с кем записан"></textarea></label>
-    <div class="drop" id="cvDrop" style="border-color:var(--line)"><div class="ic">🖼</div><div style="flex:1;min-width:0"><div id="cvName">Обложка (необязательно)</div><div class="small muted">JPG или PNG — покажем её на стриме</div></div></div>
+    <div class="drop" id="cvDrop" style="border-color:var(--line)"><div class="ic">${ic('image')}</div><div style="flex:1;min-width:0"><div id="cvName">Обложка (необязательно)</div><div class="small muted">JPG или PNG — покажем её на стриме</div></div></div>
     <input type="file" id="cvIn" accept="image/jpeg,image/png,image/webp" hidden>
     <div class="prog" id="fProg"><i></i></div>
     <button class="btn primary wide" id="fSend" style="margin-top:14px">Отправить трек</button>
@@ -929,7 +1013,7 @@ function renderAdd(done) {
 function renderSrc() {
   const mb = S.cfg.uploadMb || 25;
   $('fSrc').innerHTML = S.addMode === 'file'
-    ? `<div class="drop ${S.file ? 'ok' : ''}" id="fDrop"><div class="ic">${S.file ? '✓' : '⬆'}</div><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${S.file ? esc(S.file.name) : 'Выбрать аудиофайл'}</div><div class="small muted">${S.file ? (S.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : 'до ' + mb + ' МБ'}</div></div></div><input type="file" id="fIn" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>`
+    ? `<div class="drop ${S.file ? 'ok' : ''}" id="fDrop"><div class="ic">${ic(S.file ? 'check' : 'upload')}</div><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${S.file ? esc(S.file.name) : 'Выбрать аудиофайл'}</div><div class="small muted">${S.file ? (S.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : 'до ' + mb + ' МБ'}</div></div></div><input type="file" id="fIn" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>`
     : `<label class="f" style="margin:0"><span>Ссылка: SoundCloud, Яндекс Музыка, Google Диск…</span><input class="in" id="fL" inputmode="url" placeholder="https://"></label>`;
   if (S.addMode === 'file') {
     $('fDrop').onclick = () => $('fIn').click();
@@ -966,14 +1050,14 @@ function openEdit(t) {
   if (!t) return;
   S.ed = { t, mode: 'keep', file: null, cover: null };
   const c = t.cur || {};
-  openSheet(`<div class="hd"><div><div class="small muted">Трек в очереди · №${t.q || '—'}</div><div style="font-size:18px;margin-top:2px">Изменить трек</div></div><button class="btn sm" onclick="closeSheet()">✕</button></div>
+  openSheet(`<div class="hd"><div><div class="small muted">Трек в очереди · №${t.q || '—'}</div><div style="font-size:18px;margin-top:2px">Изменить трек</div></div><button class="btn sm" onclick="closeSheet()">${ic('x')}</button></div>
     <label class="f"><span>Исполнитель</span><input class="in" id="eA" maxlength="100" autocomplete="off" value="${esc(c.artist || '')}"></label>
     <label class="f"><span>Название трека</span><input class="in" id="eT" maxlength="100" autocomplete="off" value="${esc(c.title || '')}"></label>
     <div class="small muted" style="margin:10px 0 6px">Аудио</div>
-    <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-em="keep" class="on">Оставить</button><button data-em="file">🎵 Новый файл</button><button data-em="link">🔗 Ссылка</button></div>
+    <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-em="keep" class="on">Оставить</button><button data-em="file">${ic('note')} Новый файл</button><button data-em="link">${ic('link')} Ссылка</button></div>
     <div id="eSrc"></div>
     <label class="f" style="margin-top:12px"><span>Пара слов о треке</span><textarea class="in" id="eD" maxlength="600">${esc(c.desc || '')}</textarea></label>
-    <div class="drop" id="eCv" style="border-color:var(--line)"><div class="ic">🖼</div><div style="flex:1;min-width:0"><div id="eCvName">Новая обложка (необязательно)</div><div class="small muted">JPG или PNG — заменит прежнюю на стриме</div></div></div>
+    <div class="drop" id="eCv" style="border-color:var(--line)"><div class="ic">${ic('image')}</div><div style="flex:1;min-width:0"><div id="eCvName">Новая обложка (необязательно)</div><div class="small muted">JPG или PNG — заменит прежнюю на стриме</div></div></div>
     <input type="file" id="eCvIn" accept="image/jpeg,image/png,image/webp" hidden>
     <div class="prog" id="eProg"><i></i></div>
     <button class="btn primary wide" id="eSave" style="margin-top:14px">Сохранить</button>
@@ -988,7 +1072,7 @@ function editSrc() {
   const mb = S.cfg.uploadMb || 25, e = S.ed;
   $('eSrc').innerHTML = e.mode === 'keep' ? '<div class="small muted">Файл или ссылка остаются прежними.</div>'
     : e.mode === 'file'
-    ? `<div class="drop ${e.file ? 'ok' : ''}" id="eDrop"><div class="ic">${e.file ? '✓' : '⬆'}</div><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.file ? esc(e.file.name) : 'Выбрать аудиофайл'}</div><div class="small muted">${e.file ? (e.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : 'до ' + mb + ' МБ'}</div></div></div><input type="file" id="eIn" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>`
+    ? `<div class="drop ${e.file ? 'ok' : ''}" id="eDrop"><div class="ic">${ic(e.file ? 'check' : 'upload')}</div><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.file ? esc(e.file.name) : 'Выбрать аудиофайл'}</div><div class="small muted">${e.file ? (e.file.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : 'до ' + mb + ' МБ'}</div></div></div><input type="file" id="eIn" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>`
     : `<label class="f" style="margin:0"><span>Ссылка: SoundCloud, Яндекс Музыка, Google Диск…</span><input class="in" id="eL" inputmode="url" placeholder="https://"></label>`;
   if (e.mode === 'file') {
     $('eDrop').onclick = () => $('eIn').click();
@@ -1023,7 +1107,7 @@ async function saveEdit() {
 /* ===== профиль ===== */
 async function loadMe() {
   if (!canAct()) {
-    $('me').innerHTML = `<div class="card empty"><div class="ico">👤</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Профиль недоступен') : 'Профиль доступен в Telegram — откройте приложение из бота'}</div>`; return;
+    $('me').innerHTML = `<div class="card empty"><div class="ico">${ic('user')}</div>${inTg || MOCK ? esc((S.user && S.user.why) || 'Профиль недоступен') : 'Профиль доступен в Telegram — откройте приложение из бота'}</div>`; return;
   }
   if (!S.me) $('me').innerHTML = profHead() + skel(5);
   fetchCritics().catch(() => {});
@@ -1033,32 +1117,32 @@ function profHead(st) {
   const tu = TG_USER || {}, u = S.user || {};
   const name = u.name || [tu.first_name, tu.last_name].filter(Boolean).join(' ') || 'Зритель';
   const photo = tu.photo_url;
-  return `<div class="card"><div class="prof"><div class="ava" style="${photo ? `background-image:url('${esc(photo)}')` : ''}">${photo ? '' : esc(name[0] || '♪')}</div>
+  return `<div class="card"><div class="prof"><div class="ava" style="${photo ? `background-image:url('${esc(photo)}')` : ''}">${photo ? '' : name[0] ? esc(name[0]) : ic('note')}</div>
     <div style="min-width:0"><div class="nm">${esc(name)}</div><div class="small muted">${u.username ? '@' + esc(u.username) : ''}${st && st.since ? (u.username ? ' · ' : '') + 'в чарте с ' + new Date(st.since).toLocaleDateString('ru-RU', { month:'long', year:'numeric' }) : ''}</div></div></div>
     ${st ? `<div class="grid">
       <div class="st"><b>${st.sent}</b><small>${plural(st.sent, 'трек', 'трека', 'треков')} отправлено</small></div>
       <div class="st"><b>${st.rated}</b><small>оценено жюри</small></div>
       <div class="st"><b>${st.inQueue}</b><small>в очереди</small></div>
       <div class="st"><b>${fmt(st.avg)}</b><small>средняя оценка</small></div>
-      <div class="st"><b>${st.podium}</b><small>${st.wins ? 'в топ-3 · ' + st.wins + ' 🥇' : 'раз в топ-3'}</small></div>
+      <div class="st"><b>${st.podium}</b><small>${st.wins ? 'в топ-3 · ' + st.wins + ' ' + ic('medal', 'md1') : 'раз в топ-3'}</small></div>
       <div class="st"><b>${st.votes}</b><small>ваших оценок</small></div></div>
       ${st.best ? `<div class="best"><div class="small muted">Лучшее место</div><div style="font-size:18px;margin-top:2px">#${st.best.place} · ${esc(st.best.month)}</div><div class="small">${esc(st.best.artist)} — ${esc(st.best.title)}</div></div>` : ''}` : ''}</div>`;
 }
 function renderMe() {
   const m = S.me;
-  const stt = t => t.status === 'now' ? '<span class="stt now">● играет сейчас</span>'
+  const stt = t => t.status === 'now' ? '<span class="stt now">' + ic('dot') + ' играет сейчас</span>'
     : t.status === 'queue' ? `<span class="stt q">в очереди · №${t.q}</span>`
     : t.status === 'rated' ? `<span class="stt ${t.place === 1 ? 'r1' : ''}">${t.place ? '#' + t.place + ' · ' : ''}${esc(t.month)}${t.pts != null ? ' · ' + t.pts + ' б.' : ''}</span>`
-    : t.status === 'pop' ? '<span class="stt">♪ Поп · вне чарта</span>' : '<span class="stt">не оценён</span>';
+    : t.status === 'pop' ? '<span class="stt">' + ic('note') + ' Поп · вне чарта</span>' : '<span class="stt">не оценён</span>';
   S.meQ = m.tracks.filter(t => t.status === 'queue' && t.row);
   S.meR = m.tracks.filter(t => t.status === 'rated' && t.pts != null && t.mid);
-  $('me').innerHTML = profHead(m.stats) + critCard() + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">✏️ Изменить</button></div>` : ''}${S.meR.indexOf(t) >= 0 ? `<div class="r"><button class="btn sm" title="Картинка для сторис" onclick="shareMine(${S.meR.indexOf(t)})">🖼</button></div>` : ''}</div>`).join('')}</div>
+  $('me').innerHTML = profHead(m.stats) + critCard() + `<div class="card"><h2>Мои треки</h2>${m.tracks.length ? `<div class="list">${m.tracks.map(t => `<div class="it"><div class="t"><div class="a">${esc(t.cur ? t.cur.artist : t.artist)}</div><div class="b">${esc(t.cur ? t.cur.title : t.title)}</div>${stt(t)}</div>${t.so != null ? `<div class="r"><b>${fmt(t.so)}</b>СО</div>` : ''}${t.status === 'queue' && t.row ? `<div class="r"><button class="btn sm" onclick="openEdit(S.meQ[${S.meQ.indexOf(t)}])">${ic('pencil')} Изменить</button></div>` : ''}${S.meR.indexOf(t) >= 0 ? `<div class="r"><button class="btn sm" title="Картинка для сторис" onclick="shareMine(${S.meR.indexOf(t)})">${ic('image')}</button></div>` : ''}</div>`).join('')}</div>
       ${S.meQ.length ? '<div class="small muted" style="margin-top:8px">Пока трек ждёт в очереди, его можно поправить или заменить целиком — место в очереди сохранится.</div>' : ''}`
-    : `<div class="empty"><div class="ico">🎵</div>Вы ещё не отправляли треки<button class="btn primary" style="margin-top:12px" onclick="go('add')">Отправить первый</button></div>`}</div>`;
+    : `<div class="empty"><div class="ico">${ic('note')}</div>Вы ещё не отправляли треки<button class="btn primary" style="margin-top:12px" onclick="go('add')">Отправить первый</button></div>`}</div>`;
 }
 
 const skel = n => '<div class="card">' + Array.from({ length: n || 4 }, (_, i) => `<div class="skel" style="width:${60 + (i * 17) % 40}%"></div>`).join('') + '</div>';
-const errCard = (e, retry) => `<div class="card empty"><div class="ico">⚠️</div><div class="err">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="${retry}">Повторить</button></div>`;
+const errCard = (e, retry) => `<div class="card empty"><div class="ico">${ic('alert')}</div><div class="err">${esc(e.message)}</div><button class="btn" style="margin-top:12px" onclick="${retry}">Повторить</button></div>`;
 
 /* ===== демо-данные (?mock) — посмотреть вёрстку без скрипта ===== */
 function mockApi(a, d) {
