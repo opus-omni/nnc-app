@@ -58,6 +58,7 @@
   .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;
        background:rgba(139,92,246,.22);border:1px solid rgba(180,140,255,.35);color:var(--accent-hi);white-space:nowrap}
   .tag.dn{background:linear-gradient(135deg,#ffe08a,#ffb347 55%,#ff8a3d);color:#2a1300;border-color:transparent}
+  .tag.oc{background:linear-gradient(135deg,#063d2e,#0a5a41 55%,#0e7a55);color:#fff;border-color:transparent;font-weight:700}
   .tag.tw{background:linear-gradient(135deg,#9146ff,#5b6cff 55%,#3fb6ff);color:#fff;border-color:transparent}
   .tag.cp{background:linear-gradient(135deg,#2dd4bf,#38bdf8 55%,#a855f7);color:#04121a;border-color:transparent}
   .tag.pp{background:linear-gradient(135deg,#ff4fa3,#ff7ad1 50%,#ffd23f);color:#2a0618;border-color:transparent}
@@ -408,7 +409,7 @@ const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return
 const haptic = (k) => { try { if (!TG || !TG.HapticFeedback) return; if (k === 'ok' || k === 'err') TG.HapticFeedback.notificationOccurred(k === 'ok' ? 'success' : 'error'); else TG.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} };
 const heat = v => typeof v !== 'number' ? '' : `background:rgba(139,92,246,${(0.08 + Math.max(0, v - 1) / 9 * 0.62).toFixed(2)})`;
 function toast(t, bad) { const e = $('toast'); e.textContent = t; e.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(e._t); e._t = setTimeout(() => e.className = 'toast', 3200); }
-function typeCls(t) { t = String(t || ''); return /донат/i.test(t) ? 'dn' : /за\s*балл/i.test(t) ? 'tw' : /из\s*чата/i.test(t) ? 'cp' : /^\s*поп\s*$/i.test(t) ? 'pp' : ''; }
+function typeCls(t) { t = String(t || ''); return /донат/i.test(t) ? 'dn' : /за\s*балл/i.test(t) ? 'tw' : /опус/i.test(t) ? 'oc' : /из\s*чата/i.test(t) ? 'cp' : /^\s*поп\s*$/i.test(t) ? 'pp' : ''; }
 function typeTag(t, pop) {
   const c = pop ? 'pp' : typeCls(t);
   if (pop) return '<span class="tag pp">' + ic('note') + ' Поп · вне чарта</span>';
@@ -760,7 +761,7 @@ function boostSheet(i) {
   openSheet(`<div class="hd"><div style="min-width:0"><div class="small muted">Трек в очереди · №${t.q}</div><div style="font-size:18px;margin-top:2px">Поднять за опус-коины</div></div><button class="x" onclick="closeSheet()">${ic('x')}</button></div>
     <div class="cpy"><div class="v"><small>Трек</small>${esc(t.artist)} — ${esc(t.title)}</div></div>
     <div class="wallet" style="margin-top:14px">${coin()}<div class="big">${cost}</div><div class="small muted">${plural(cost, 'опус-коин', 'опус-коина', 'опус-коинов')} спишется · останется ${ptsN(Math.max(0, bal - cost))}</div></div>
-    <div class="small muted" style="margin-top:10px">Трек получит «За баллы» и встанет выше обычных треков, но ниже донатов.</div>
+    <div class="small muted" style="margin-top:10px">Трек получит «За опус-коины» и встанет выше обычных треков, но ниже донатов.</div>
     <button class="btn primary wide" id="bsGo" style="margin-top:14px" ${bal < cost ? 'disabled' : ''}>${ic('up')} Поднять за ${cost}</button>`);
   $('bsGo').onclick = async () => {
     const b = $('bsGo'); b.disabled = true; b.textContent = 'Поднимаю…';
@@ -1276,7 +1277,7 @@ function openEdit(t) {
     <input type="file" id="eCvIn" accept="image/jpeg,image/png,image/webp" hidden>
     <div class="prog" id="eProg"><i></i></div>
     <button class="btn primary wide" id="eSave" style="margin-top:14px">Сохранить</button>
-    <div class="small muted" style="margin-top:10px">Место в очереди и статус (ДОНАТ, «За баллы») сохранятся. Если поменяете трек или название — у него будет новый код для доната.</div>`);
+    <div class="small muted" style="margin-top:10px">Место в очереди и статус (ДОНАТ, «За баллы», «За опус-коины») сохранятся. Если поменяете трек или название — у него будет новый код для доната.</div>`);
   $('sheetBd').querySelectorAll('[data-em]').forEach(b => b.onclick = () => { S.ed.mode = b.dataset.em; haptic('light'); $('sheetBd').querySelectorAll('[data-em]').forEach(x => x.classList.toggle('on', x === b)); editSrc(); });
   $('eCv').onclick = () => $('eCvIn').click();
   $('eCvIn').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 5 * 1048576) { toast('Обложка больше 5 МБ', true); return; } S.ed.cover = f; $('eCvName').textContent = f.name; $('eCv').classList.add('ok'); };
