@@ -799,63 +799,76 @@ async function drawCard(d) {
     // обложка на всю ширину с градиентами, как во 2-м варианте
     K.poster = (cover, h) => { c.fillStyle = '#0d0420'; c.fillRect(0, 0, W, H);
       if (cover) K.cropR(cover, 0, 0, W, h); else { const g = c.createRadialGradient(W / 2, h / 2, 50, W / 2, h / 2, h * .7); g.addColorStop(0, '#8b45ff'); g.addColorStop(1, '#1a0838'); c.fillStyle = g; c.fillRect(0, 0, W, h); }
-      let g = c.createLinearGradient(0, 0, 0, 460); g.addColorStop(0, 'rgba(13,4,32,.9)'); g.addColorStop(1, 'rgba(13,4,32,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 460);
+      let g = c.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, 'rgba(13,4,32,.45)'); g.addColorStop(1, 'rgba(13,4,32,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 320);
       g = c.createLinearGradient(0, h - 520, 0, h); g.addColorStop(0, 'rgba(13,4,32,0)'); g.addColorStop(1, '#0d0420'); c.fillStyle = g; c.fillRect(0, h - 520, W, 521);
       g = c.createRadialGradient(W * .15, H * .85, 20, W * .15, H * .85, 700); g.addColorStop(0, 'rgba(139,69,255,.22)'); g.addColorStop(1, 'rgba(139,69,255,0)'); c.fillStyle = g; c.fillRect(0, h - 200, W, H); };
-    // шапка: «НОУНЕЙМ ЧАРТ» и под ним месяц тем же шрифтом
-    K.head = (label, y, w) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.9)', 44);
-      const px = K.fit('НОУНЕЙМ ЧАРТ', w, 210, BR, 60); c.fillText('НОУНЕЙМ ЧАРТ', W / 2, y);
-      K.fit(String(label || '').toUpperCase(), w * .7, Math.round(px * .5), BR, 30); c.fillText(String(label || '').toUpperCase(), W / 2, y + px * .56); K.noGlow(); return y + px * .56; };
     // пластинка с логотипом в центре
     K.vinyl = (logo, cx, cy, r) => { c.save(); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 50; c.shadowOffsetY = 14; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fillStyle = '#0a0612'; c.fill(); c.restore();
       for (let q = r - 8; q > r * .36; q -= 7) { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.strokeStyle = 'rgba(255,255,255,' + ((q | 0) % 21 < 7 ? .08 : .03) + ')'; c.lineWidth = 2; c.stroke(); }
       c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); const g = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.45, 'rgba(185,140,255,.13)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(cx - r, cy - r, 2 * r, 2 * r); c.restore();
       K.logo(logo, cx - r * .36, cy - r * .36, r * .72); c.beginPath(); c.arc(cx, cy, r * .36, 0, 7); c.strokeStyle = 'rgba(185,140,255,.5)'; c.lineWidth = 3; c.stroke(); };
-    // баллы как во 2-м варианте + не только фиолетовая заливка
-    K.score = (d, x, y, w, h, st) => {
+    // блок баллов: слева баллы и полоса, справа — место медалью (сетка: поля 36, колонка места 240)
+    K.score = (d, x, y, w, h) => { const P = 36, CW = 240, colX = x + w - CW;
       K.rr(x, y, w, h, 34); c.fillStyle = 'rgba(10,4,22,.72)'; c.fill();
       const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(255,195,90,.16)'); g.addColorStop(.45, 'rgba(255,195,90,0)'); g.addColorStop(1, 'rgba(95,227,192,.12)'); c.fillStyle = g; c.fill();
       const b = c.createLinearGradient(x, y, x + w, y); b.addColorStop(0, '#ffc35a'); b.addColorStop(.5, '#a970ff'); b.addColorStop(1, '#5fe3c0'); c.strokeStyle = b; c.lineWidth = 3; c.stroke();
-      let px = x + 40;
-      if (st === 'medal') { const cx = x + 40 + 70, cy = y + h / 2 - 8, col = PLC(d.place); c.save(); K.glow(col, 30); c.beginPath(); c.arc(cx, cy, 70, 0, 7); const mg = c.createRadialGradient(cx - 20, cy - 25, 5, cx, cy, 70); mg.addColorStop(0, '#fff'); mg.addColorStop(.35, col); mg.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = mg; c.fill(); c.restore();
-        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1a0838'; c.font = '70px ' + RU; c.fillText(d.place ? String(d.place) : '—', cx, cy + 4); c.fillStyle = '#b9a6e8'; c.font = '26px ' + RU; c.fillText(d.total ? 'из ' + d.total : '', cx, y + h - 22); px = x + 200; }
-      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; const ng = c.createLinearGradient(0, y + 40, 0, y + 170); ng.addColorStop(0, '#ffe3a3'); ng.addColorStop(1, '#ffab3d'); c.fillStyle = ng; K.glow('rgba(255,195,90,.45)', 30); c.font = '128px ' + RU; c.fillText(String(d.pts), px, y + 156); const pw = c.measureText(String(d.pts)).width; K.noGlow();
-      c.fillStyle = '#e8ddff'; c.font = '34px ' + RU; c.fillText('баллов из ' + d.max, px + 22 + pw, y + 95); c.fillStyle = '#b9a6e8'; c.fillText('средняя ' + fmt(d.so), px + 22 + pw, y + 143);
-      if (st !== 'medal') { c.textAlign = 'right'; c.fillStyle = PLC(d.place); K.glow(PLC(d.place), d.place && d.place <= 3 ? 26 : 0); c.font = '88px ' + RU; c.fillText(d.place ? '#' + d.place : '—', x + w - 40, y + 130); K.noGlow(); c.fillStyle = '#b9a6e8'; c.font = '30px ' + RU; c.fillText(d.total ? 'место из ' + d.total : '', x + w - 40, y + 180); }
+      c.beginPath(); c.moveTo(colX, y + P); c.lineTo(colX, y + h - P); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.stroke();
+      // баллы
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; const base = y + P + 92;
+      const ng = c.createLinearGradient(0, y + P, 0, base); ng.addColorStop(0, '#ffe3a3'); ng.addColorStop(1, '#ffab3d'); c.fillStyle = ng; K.glow('rgba(255,195,90,.45)', 30);
+      c.font = '128px ' + RU; c.fillText(String(d.pts), x + P, base); const pw = c.measureText(String(d.pts)).width; K.noGlow();
+      const lx = x + P + pw + 28, lw = colX - P - lx;
+      c.fillStyle = '#e8ddff'; K.fit('баллов из ' + d.max, lw, 34, RU, 24); c.fillText('баллов из ' + d.max, lx, base - 58);
+      c.fillStyle = '#b9a6e8'; K.fit('средняя ' + fmt(d.so), lw, 34, RU, 24); c.fillText('средняя ' + fmt(d.so), lx, base);
       // полоса «сколько из максимума»
-      const bx = px, bw = x + w - 40 - px, by = y + h - 34; K.rr(bx, by, bw, 12, 6); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
-      const pg = c.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, '#8b45ff'); pg.addColorStop(.6, '#5fe3c0'); pg.addColorStop(1, '#ffc35a'); K.rr(bx, by, Math.max(12, bw * Math.min(1, d.pts / d.max)), 12, 6); c.fillStyle = pg; c.fill(); };
+      const bx = x + P, bw = colX - P - bx, by = y + h - P - 12; K.rr(bx, by, bw, 12, 6); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
+      const pg = c.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, '#8b45ff'); pg.addColorStop(.6, '#5fe3c0'); pg.addColorStop(1, '#ffc35a'); K.rr(bx, by, Math.max(12, bw * Math.min(1, d.pts / d.max)), 12, 6); c.fillStyle = pg; c.fill();
+      // место
+      const mx = colX + CW / 2, R = 54, my = y + P + R, col = PLC(d.place);
+      c.save(); K.glow(col, 28); c.beginPath(); c.arc(mx, my, R, 0, 7); const mg = c.createRadialGradient(mx - 16, my - 20, 4, mx, my, R); mg.addColorStop(0, '#fff'); mg.addColorStop(.35, col); mg.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = mg; c.fill(); c.restore();
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1a0838'; K.fit(d.place ? String(d.place) : '—', R * 1.5, 56, RU, 30); c.fillText(d.place ? String(d.place) : '—', mx, my + 3);
+      c.textBaseline = 'alphabetic'; c.fillStyle = '#b9a6e8'; K.fit(d.total ? 'место из ' + d.total : 'место', CW - 40, 28, RU, 20); c.fillText(d.total ? 'место из ' + d.total : 'место', mx, y + h - P); };
     const VC = v => v == null ? '#8f80b3' : v >= 8.5 ? '#ffc35a' : v >= 7 ? '#5fe3c0' : v >= 5 ? '#b98cff' : '#ff7d9a';
-    K.tiles = (crit, x, y, w, h) => { const n = crit.length, gap = 14, tw = (w - gap * (n - 1)) / n; const SH = { 'Оригинальность':'Ориг.', 'Продакшн':'Прод.' };
-      crit.forEach((k, i) => { const tx = x + i * (tw + gap), col = VC(k.v); c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillStyle = '#b9a6e8'; c.font = '28px ' + RU; c.fillText((SH[k.name] || k.name).toUpperCase(), tx + tw / 2, y);
-        K.rr(tx, y + 28, tw, h, 22); c.fillStyle = 'rgba(10,4,22,.72)'; c.fill();
+    K.tiles = (crit, x, x0y, w, h) => { const n = crit.length, gap = 16, tw = (w - gap * (n - 1)) / n; const SH = { 'Оригинальность':'Ориг.', 'Продакшн':'Прод.' };
+      crit.forEach((k, i) => { const tx = x + i * (tw + gap), col = VC(k.v); c.textAlign = 'center';
+        c.fillStyle = '#b9a6e8'; c.textBaseline = 'alphabetic'; c.font = '28px ' + RU; c.fillText((SH[k.name] || k.name).toUpperCase(), tx + tw / 2, x0y); c.textBaseline = 'middle';
+        const y = x0y + 16 - 28; K.rr(tx, y + 28, tw, h, 22); c.fillStyle = 'rgba(10,4,22,.72)'; c.fill();
         const gg = c.createLinearGradient(0, y + 28, 0, y + 28 + h); gg.addColorStop(0, col + '33'); gg.addColorStop(1, col + '05'); c.fillStyle = gg; c.fill();
         c.strokeStyle = col + '99'; c.lineWidth = 2.5; c.stroke();
         c.fillStyle = col; K.glow(col + '88', 18); c.font = '52px ' + RU; c.fillText(fmt(k.v), tx + tw / 2, y + 28 + h * .44); K.noGlow();
         const bx = tx + 18, bw = tw - 36, by = y + 28 + h - 22; K.rr(bx, by, bw, 8, 4); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill();
         K.rr(bx, by, Math.max(8, bw * Math.min(1, (k.v || 0) / 10)), 8, 4); c.fillStyle = col; c.fill(); }); };
-    K.titles = (d, x, y, w, align) => { c.textAlign = align; c.textBaseline = 'alphabetic'; const ax = align === 'center' ? x + w / 2 : x;
-      c.fillStyle = '#d9c6ff'; K.glow('rgba(0,0,0,.6)', 18); K.fit(d.artist, w, 78, RU, 40); c.fillText(K.ell(d.artist, w), ax, y);
-      c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.6)', 30); const tp = K.fit(d.title, w, 170, BR, 84); const L = K.lines(d.title, w, 2); L.forEach((l, i) => c.fillText(l, ax, y + tp * 1.02 + i * tp * .92)); K.noGlow(); return y + tp * 1.02 + (L.length - 1) * tp * .92; };
+    // ник и название, выровненные по нижнему краю; возвращает верх блока (верх букв ника)
+    K.titles = (d, cx, bottom, w) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      let tp = 170, L = [d.title];   // сначала уменьшаем до 120 в одну строку, дальше — переносим на две
+      const wrap = t => { const ws = t.split(/\s+/), o = []; let a = ''; ws.forEach(x => { const tt = a ? a + ' ' + x : x; if (c.measureText(tt).width > w && a) { o.push(a); a = x; } else a = tt; }); if (a) o.push(a); return o; };
+      for (; tp >= 84; tp -= 4) { c.font = tp + 'px ' + BR; if (c.measureText(d.title).width <= w) { L = [d.title]; break; } if (tp > 120) continue; const o = wrap(d.title); if (o.length <= 2 && o.every(l => c.measureText(l).width <= w)) { L = o; break; } }
+      if (tp < 84) { tp = 84; c.font = tp + 'px ' + BR; L = K.lines(d.title, w, 2); }
+      const lh = Math.round(tp * .92);
+      const t0 = bottom - (L.length - 1) * lh, ab = t0 - Math.round(tp * .8) - 28;
+      c.fillStyle = '#fff'; K.glow('rgba(169,112,255,.6)', 30); L.forEach((l, i) => c.fillText(l, cx, t0 + i * lh));
+      c.fillStyle = '#d9c6ff'; K.glow('rgba(0,0,0,.6)', 18); const ap = K.fit(d.artist, w, 78, RU, 40); c.fillText(K.ell(d.artist, w), cx, ab); K.noGlow();
+      return ab - Math.round(ap * .72); };
+    // общая нижняя часть: подпись, плитки, баллы, ник и название. Возвращает, где кончается место под картинку сверху.
+    K.bottom = d => { const M = 60, GAP = 48, FB = H - 210;   // нижние ~250px в сторис закрывает поле ответа — держим всё выше
+
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(232,221,255,.6)'; c.font = '30px ' + RU; c.fillText('Оценки жюри · @noname_chart_bot', W / 2, FB);
+      const tileTop = FB - 22 - 40 - 112; K.tiles(d.crit, M, tileTop - 16, W - 2 * M, 112);
+      const scoreTop = tileTop - 16 - 20 - 40 - 220; K.score(d, M, scoreTop, W - 2 * M, 220);
+      return K.titles(d, W / 2, scoreTop - 56, W - 2 * M) - GAP; };
     return K; }
 
-  function v6(c, d, A) { const K = kit2(c); K.poster(A.cover, 1250); c.fillStyle = 'rgba(13,4,32,.45)'; c.fillRect(0, 0, W, H); K.blurBg(A.cover, .35);
+  // без обложки: заглушка карточкой, из-за неё выглядывает пластинка
+  function v6(c, d, A) { const K = kit2(c); K.poster(null, 1250); c.fillStyle = 'rgba(13,4,32,.45)'; c.fillRect(0, 0, W, H);
     let g = c.createLinearGradient(0, 900, 0, H); g.addColorStop(0, 'rgba(13,4,32,0)'); g.addColorStop(.4, '#0d0420'); c.fillStyle = g; c.fillRect(0, 900, W, H);
-    K.head(d.label, 160, 960);
-    const s = 560, x = 100, y = 360; K.vinyl(A.logo, x + s * .66 + s / 2, y + s / 2, s / 2); K.coverBox(A.cover, A.logo, x, y, s, 22);
-    const t6 = K.titles(d, 60, 1030, W - 120, 'center');
-    K.score(d, 60, Math.max(1290, t6 + 40), W - 120, 230, 'medal');
-    K.tiles(d.crit, 60, 1600, W - 120, 115);
-    K.footer(1865); }
-
-  function v8(c, d, A) { const K = kit2(c); K.poster(A.cover, 1040);
-    K.head(d.label, 170, 960);
-    K.vinyl(A.logo, W / 2, 1000, 150);
-    const t8 = K.titles(d, 60, 1225, W - 120, 'center');
-    K.score(d, 60, Math.max(1420, t8 + 40), W - 120, 220, 'line');
-    K.tiles(d.crit, 60, 1695, W - 120, 100);
-    K.footer(1875); }
+    const top = K.bottom(d), s = Math.min(680, top - 200), peek = .37, x = (W - s * (1 + peek)) / 2, y = top - s;
+    K.vinyl(A.logo, x + s * peek + s / 2, y + s / 2, s / 2); K.coverBox(null, A.logo, x, y, s, 24); }
+  // с обложкой: обложка во всю ширину, пластинка по центру на её нижнем крае
+  function v8(c, d, A) { const K = kit2(c);
+    c.fillStyle = '#0d0420'; c.fillRect(0, 0, W, H);
+    const off = document.createElement('canvas'); off.width = W; off.height = H; const oc = off.getContext('2d');   // сначала считаем нижнюю часть, чтобы знать высоту обложки
+    const K2 = kit2(oc); const top = K2.bottom(d), r = 150, cy = top - r;
+    K.poster(A.cover, cy + 60); c.drawImage(off, 0, 0); K.vinyl(A.logo, W / 2, cy, r); }
   (A.cover ? v8 : v6)(cv.getContext('2d'), d, A);
   return cv;
 }
