@@ -9,7 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style id="assets"></style>
+<style id="assets">
+  /* MYART-BEGIN своя страница артиста */
+  .ma-ava{width:72px;height:72px;border-radius:50%;flex:none;background:var(--panel2) center/cover no-repeat;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .ma-cv{height:96px;border-radius:14px;background:var(--panel2) center/cover no-repeat;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;cursor:pointer}
+  .ma-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .ma-row .in{padding:10px;font-size:15px}
+  .ma-sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .ma-sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0}
+  .ma-sw button.on{border-color:#fff}
+  .ma-sec{font-size:12px;color:var(--muted);margin:14px 0 8px;letter-spacing:.04em;text-transform:uppercase}
+  /* MYART-END */
+</style>
 <style>
   :root{
     --bg:#0b0416; --panel:rgba(26,10,56,.86); --panel2:#24104c; --line:#3a1d6e;
@@ -1481,6 +1492,115 @@ const YRS = [{ year:2025, fan:5, list:[["Ангел", "Bruised", "https://www.yo
 }
 
 boot();
+
+/* MYART-BEGIN ===== своя страница артиста (artist.html) ===== */
+const FB_API = 'https://script.google.com/macros/s/AKfycbz42bca44y63-seRiknEo22DkQYHdCtYLWpf3LONQ8d__4y30BovUx0UQz-QUVjH3q6CQ/exec';
+const ART_BASE = 'https://opus-omni.github.io/nnc-live/artist.html';
+const MA_COLORS = ['#a970ff','#ff5fa2','#ff7a45','#ffc53d','#5cdb95','#36cfc9','#4096ff','#ffffff'];
+const maKey = t => String(t || '').toLowerCase().replace(/[^a-zа-яё0-9]/gi, '');
+async function artApi(op, extra) {
+  if (MOCK) return new Promise(r => setTimeout(() => r(op === 'mine'
+    ? { ok:true, published:false, pages:[{ s:'demo', name:'Демо', live:true, tracks:['Первый трек','Застывший космос'], custom:S.maMock || null }] }
+    : (S.maMock = Object.assign({}, S.maMock || {}, JSON.parse(extra.data)), { ok:true, custom:S.maMock })), 300));
+  const body = new URLSearchParams(Object.assign({ api:'fb', a:'artist', op, init: INIT }, extra || {}));
+  const r = await fetch(FB_API, { method:'POST', body });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Ошибка');
+  return j;
+}
+const _maRenderMe = renderMe;
+renderMe = function () { _maRenderMe(); const box = document.createElement('div'); box.id = 'myArt'; $('me').appendChild(box); maLoad(); };
+async function maLoad() {
+  if (!inTg && !MOCK) return;
+  try { const j = S.ma && Date.now() - S.ma.t < 60000 ? S.ma : Object.assign(await artApi('mine'), { t: Date.now() }); S.ma = j; maDraw(); } catch (e) { console.warn('myArt', e); }
+}
+function maUrl(s) { return ART_BASE + '?' + (S.ma.published ? '' : 'test&') + 'a=' + encodeURIComponent(s); }
+function maDraw() {
+  const box = $('myArt'), j = S.ma; if (!box || !j) return;
+  const show = j.published || /[?&]artist/.test(location.search) || MOCK;
+  if (!show || !j.pages.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="card"><h2>Моя страница артиста</h2>
+    <div class="small muted" style="margin:-4px 0 10px">Ваши треки в чарте собраны на отдельной странице — со всеми местами и медалями. Добавьте фото, пару слов о себе и ссылки на площадки.</div>
+    ${j.pages.map((p, i) => `<div class="it"><div class="t"><div class="b">${esc(p.name)}</div><div class="a">${p.custom ? 'оформлена' : 'ещё не оформлена'}</div></div>
+      <div class="r" style="display:flex;gap:6px"><button class="btn sm" onclick="openLink(maUrl(S.ma.pages[${i}].s))">${ic('ext')}</button><button class="btn sm primary" onclick="maEdit(${i})">${ic('pencil')} Оформить</button></div></div>`).join('')}</div>`;
+}
+/** Картинку уменьшаем прямо в телефоне: аватар 320×320, обложка до 1200 px по ширине. */
+function maImg(file, w, h, limit) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas');
+      let sx = 0, sy = 0, sw = im.width, sh = im.height;
+      if (h) { const r = w / h; if (sw / sh > r) { sw = sh * r; sx = (im.width - sw) / 2; } else { sh = sw / r; sy = (im.height - sh) / 2; } c.width = w; c.height = h; }
+      else { const k = Math.min(1, w / im.width); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); }
+      c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      for (let q = 0.85; q >= 0.4; q -= 0.1) { const d = c.toDataURL('image/jpeg', q); if (d.length <= limit) return ok(d); }
+      bad(new Error('Картинка слишком большая'));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Не получилось открыть картинку')); };
+    im.src = url;
+  });
+}
+function maEdit(i) {
+  const p = S.ma.pages[i], c = p.custom || {};
+  S.mae = { i, img: c.img || '', cover: c.cover || '', color: c.color || '', links: (c.links || []).map(l => Object.assign({}, l)), listen: Object.assign({}, c.listen || {}) };
+  if (!S.mae.links.length) S.mae.links.push({ t:'', u:'' });
+  const tracks = Array.from(new Set(p.tracks || []));
+  openSheet(`<div class="hd"><div><div class="small muted">Страница артиста</div><div style="font-size:18px;margin-top:2px">${esc(p.name)}</div></div><button class="btn sm" onclick="closeSheet()">${ic('x')}</button></div>
+    <div class="ma-sec">Фото и обложка</div>
+    <div style="display:flex;gap:12px;align-items:center"><div class="ma-ava" id="maAva">${ic('user')}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px"><button class="btn sm" onclick="$('maAvaIn').click()">${ic('image')} Выбрать фото</button><button class="btn sm" onclick="S.mae.img='';maPrev()">Убрать фото</button></div></div>
+    <div class="ma-cv" id="maCv" style="margin-top:10px" onclick="$('maCvIn').click()">Обложка шапки — нажмите, чтобы выбрать</div>
+    <div style="text-align:right;margin-top:4px"><button class="btn sm" onclick="S.mae.cover='';maPrev()">Убрать обложку</button></div>
+    <input type="file" id="maAvaIn" accept="image/*" hidden><input type="file" id="maCvIn" accept="image/*" hidden>
+    <div class="ma-sec">О себе</div>
+    <textarea class="in" id="maBio" maxlength="300" placeholder="Пара слов: жанр, город, о чём ваша музыка">${esc(c.bio || '')}</textarea>
+    <div class="small muted" style="text-align:right;margin-top:4px"><span id="maBioN">0</span>/300</div>
+    <div class="ma-sec">Ссылки: площадки и соцсети</div>
+    <div id="maLinks"></div><button class="btn sm" onclick="maLinkAdd()">+ Ещё ссылка</button>
+    <div class="ma-sec">Цвет страницы</div>
+    <div class="ma-sw" id="maSw"></div>
+    ${tracks.length ? `<div class="ma-sec">Закрепить трек наверху</div>
+    <select class="in" id="maPin"><option value="">— не закреплять —</option>${tracks.map(t => `<option ${maKey(t) === maKey(c.pin) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <div class="ma-sec">Где послушать треки</div><div class="small muted" style="margin-bottom:8px">Ссылка на трек на площадке — на странице появится кнопка «Слушать».</div>
+    ${tracks.map((t, k) => `<label class="f" style="margin-bottom:8px"><span>${esc(t)}</span><input class="in" data-mal="${esc(maKey(t))}" inputmode="url" placeholder="https://" value="${esc(S.mae.listen[maKey(t)] || '')}"></label>`).join('')}` : ''}
+    <button class="btn primary wide" id="maSave" style="margin-top:14px">Сохранить</button>
+    <div class="small muted" style="margin-top:10px">Изменения сразу видны на странице. Ведущий может отменить правку, если что-то не так. Места, баллы и треки меняет только чарт.</div>`);
+  const bio = $('maBio'), n = () => { $('maBioN').textContent = bio.value.length; }; bio.oninput = n; n();
+  const pick = (inp, w, h, lim, key) => { $(inp).onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { S.mae[key] = await maImg(f, w, h, lim); haptic('light'); maPrev(); } catch (x) { toast(x.message, true); } }; };
+  pick('maAvaIn', 320, 320, 290000, 'img'); pick('maCvIn', 1200, 500, 480000, 'cover');
+  $('maSave').onclick = maSave;
+  maPrev(); maLinksDraw(); maSwDraw();
+}
+function maPrev() {
+  const e = S.mae, a = $('maAva'), cv = $('maCv');
+  a.style.backgroundImage = e.img ? `url('${e.img}')` : ''; a.innerHTML = e.img ? '' : ic('user');
+  cv.style.backgroundImage = e.cover ? `linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.15)),url('${e.cover}')` : ''; cv.textContent = e.cover ? '' : 'Обложка шапки — нажмите, чтобы выбрать';
+}
+function maLinksDraw() {
+  $('maLinks').innerHTML = S.mae.links.map((l, k) => `<div class="ma-row"><input class="in" style="flex:0 0 34%" maxlength="30" placeholder="Подпись" value="${esc(l.t)}" oninput="S.mae.links[${k}].t=this.value">
+    <input class="in" inputmode="url" placeholder="https://…" value="${esc(l.u)}" oninput="S.mae.links[${k}].u=this.value.trim()"><button class="btn sm" onclick="S.mae.links.splice(${k},1);maLinksDraw()">${ic('x')}</button></div>`).join('');
+}
+function maLinkAdd() { if (S.mae.links.length >= 8) { toast('Не больше 8 ссылок', true); return; } S.mae.links.push({ t:'', u:'' }); maLinksDraw(); }
+function maSwDraw() {
+  $('maSw').innerHTML = MA_COLORS.map(c => `<button style="background:${c}" class="${(S.mae.color || '#a970ff') === c ? 'on' : ''}" onclick="S.mae.color='${c}';maSwDraw()"></button>`).join('');
+}
+async function maSave() {
+  const e = S.mae, p = S.ma.pages[e.i], btn = $('maSave');
+  const bad = [].concat(e.links.filter(l => l.u && !/^https?:\/\/\S+$/i.test(l.u)).map(() => 1));
+  document.querySelectorAll('[data-mal]').forEach(x => { const v = x.value.trim(); if (v && !/^https?:\/\/\S+$/i.test(v)) bad.push(1); e.listen[x.dataset.mal] = v; });
+  if (bad.length) { toast('Ссылки должны начинаться с https://', true); haptic('err'); return; }
+  const data = { bio: $('maBio').value, links: e.links.filter(l => l.u), color: e.color === '#a970ff' ? '' : e.color, img: e.img, cover: e.cover,
+                 pin: $('maPin') ? $('maPin').value : '', listen: e.listen };
+  btn.disabled = true; btn.textContent = 'Сохраняю…';
+  try {
+    const j = await artApi('save', { s: p.s, data: JSON.stringify(data) });
+    p.custom = j.custom; haptic('ok'); closeSheet(); toast('Страница обновлена'); maDraw();
+  } catch (x) { toast(x.message, true); haptic('err'); btn.disabled = false; btn.textContent = 'Сохранить'; }
+}
+/* MYART-END */
 </script>
 </body>
 </html>
