@@ -374,7 +374,7 @@
 
 <script>
 /* ===== настройки ===== */
-const API = 'https://script.google.com/macros/s/AKfycbzvVi-oBOrVU_68cfLI4fOK2QCsPgmwl8LZmctYS46IfCQvXwFmrGVoDO-LBksRpNhMxA/exec';
+const API = 'https://script.google.com/macros/s/AKfycbz42bca44y63-seRiknEo22DkQYHdCtYLWpf3LONQ8d__4y30BovUx0UQz-QUVjH3q6CQ/exec';
 const POLL_MS = 7000;
 const SHORT = { 'Текст':'Текст', 'Музыка':'Муз.', 'Продакшн':'Прод.', 'Оригинальность':'Ориг.', 'Эмоции':'Эмоц.' };
 const CRIT = [
@@ -1189,11 +1189,42 @@ function trackPlayer(m) {
   if (m.kind === 'link') { S.trkLink = m.open; return `<button class="btn wide" style="margin-top:14px" onclick="openLink(S.trkLink)">${ic('play')} Слушать по ссылке</button>`; }
   return '<div class="small muted" style="margin-top:14px">Ссылки на трек нет</div>';
 }
+// файлы с Google Диска браузер напрямую не получит (Диск отвечает 403 чужим сайтам) — берём через сервер, держим 3 последних
+const DRV = { urls: {}, order: [], busy: {} };
+function driveUrl(m) {
+  const id = m.src.slice(6);
+  if (DRV.urls[id]) return Promise.resolve(DRV.urls[id]);
+  if (DRV.busy[id]) return DRV.busy[id];
+  return DRV.busy[id] = api('audio', { id, sig: m.sig }).then(j => {
+    const bin = atob(j.data), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u], { type: j.type }));
+    DRV.urls[id] = url; DRV.order.push(id);
+    if (DRV.order.length > 3) { const o = DRV.order.find(x => AU.dataset.src !== 'drive:' + x);   // играющий не выгружаем
+      if (o) { DRV.order.splice(DRV.order.indexOf(o), 1); URL.revokeObjectURL(DRV.urls[o]); delete DRV.urls[o]; } }
+    return url;
+  }).finally(() => { delete DRV.busy[id]; });
+}
 function bindPlayer(m, row) {
   if (!m || m.kind !== 'audio' || !$('apBtn')) return;
-  if (AU.dataset.src !== m.src) { AU.pause(); AU.src = m.src; AU.dataset.src = m.src; }
+  const drive = /^drive:/.test(m.src);
+  if (AU.dataset.src !== m.src) {
+    AU.pause(); AU.dataset.src = m.src;
+    if (drive) {
+      AU.removeAttribute('src'); AU.load();
+      const want = m.src;
+      if ($('apDur')) $('apDur').textContent = 'загрузка…';
+      driveUrl(m).then(url => { if (AU.dataset.src !== want) return; AU.src = url; if (AU.dataset.wantPlay === want) AU.play().catch(() => {}); })
+        .catch(e => { if (AU.dataset.src === want) toast('Трек не загрузился: ' + e.message, true); });
+    } else AU.src = m.src;
+  }
   AU.dataset.row = row || '';
-  $('apBtn').onclick = () => { haptic('light'); if (AU.paused) AU.play().catch(() => toast('Не получилось включить трек', true)); else AU.pause(); };
+  $('apBtn').onclick = () => {
+    haptic('light');
+    if (!AU.paused) return AU.pause();
+    if (drive && !AU.getAttribute('src')) { AU.dataset.wantPlay = m.src; toast('Загружаю трек…'); return; }   // заиграет, как догрузится
+    AU.play().catch(() => toast('Не получилось включить трек', true));
+  };
   $('apProg').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if (isFinite(AU.duration)) AU.currentTime = AU.duration * (e.clientX - r.left) / r.width; };
   syncAU();
 }
