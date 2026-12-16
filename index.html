@@ -313,6 +313,8 @@
   .pmid{flex:1;min-width:0}
   .aprog{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;cursor:pointer}
   .aprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b45ff,#5fe3c0)}
+  .aprog.ld i{width:30%!important;animation:apld 1.3s ease-in-out infinite}
+  @keyframes apld{0%{margin-left:-30%}100%{margin-left:100%}}
   .ptime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
   .frame{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
   .frame iframe{display:block;width:100%;border:0}
@@ -1213,16 +1215,16 @@ function bindPlayer(m, row) {
     if (drive) {
       AU.removeAttribute('src'); AU.load();
       const want = m.src;
-      if ($('apDur')) $('apDur').textContent = 'загрузка…';
-      driveUrl(m).then(url => { if (AU.dataset.src !== want) return; AU.src = url; if (AU.dataset.wantPlay === want) AU.play().catch(() => {}); })
-        .catch(e => { if (AU.dataset.src === want) toast('Трек не загрузился: ' + e.message, true); });
-    } else AU.src = m.src;
+      AU.dataset.loading = '1';
+      driveUrl(m).then(url => { if (AU.dataset.src !== want) return; AU.dataset.loading = ''; AU.src = url; syncAU(); if (AU.dataset.wantPlay === want) AU.play().catch(() => {}); })
+        .catch(e => { if (AU.dataset.src !== want) return; AU.dataset.loading = ''; syncAU(); toast('Трек не загрузился: ' + e.message, true); });
+    } else { AU.dataset.loading = ''; AU.src = m.src; }
   }
   AU.dataset.row = row || '';
   $('apBtn').onclick = () => {
     haptic('light');
     if (!AU.paused) return AU.pause();
-    if (drive && !AU.getAttribute('src')) { AU.dataset.wantPlay = m.src; toast('Загружаю трек…'); return; }   // заиграет, как догрузится
+    if (drive && !AU.getAttribute('src')) { const on = AU.dataset.wantPlay !== m.src; AU.dataset.wantPlay = on ? m.src : ''; if (on) toast('Трек загружается — включится сам'); syncAU(); return; }   // заиграет, как догрузится
     AU.play().catch(() => toast('Не получилось включить трек', true));
   };
   $('apProg').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if (isFinite(AU.duration)) AU.currentTime = AU.duration * (e.clientX - r.left) / r.width; };
@@ -1230,6 +1232,9 @@ function bindPlayer(m, row) {
 }
 function syncAU() {
   const b = $('apBtn'); if (!b) return;
+  const ld = AU.dataset.loading === '1';
+  $('apProg').classList.toggle('ld', ld);
+  if (ld) { b.innerHTML = AU.dataset.wantPlay === AU.dataset.src ? ICON_PAUSE : ICON_PLAY; $('apCur').textContent = 'Трек загружается…'; $('apDur').textContent = ''; return; }
   b.innerHTML = AU.paused ? ICON_PLAY : ICON_PAUSE;
   const d = AU.duration;
   $('apCur').textContent = tm(AU.currentTime || 0); $('apDur').textContent = isFinite(d) ? tm(d) : (AU.paused ? '—' : 'играет');
