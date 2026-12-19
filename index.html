@@ -10,16 +10,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style id="assets">
-  /* MYART-BEGIN своя страница артиста */
-  .ma-ava{width:72px;height:72px;border-radius:50%;flex:none;background:var(--panel2) center/cover no-repeat;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--muted)}
-  .ma-cv{height:96px;border-radius:14px;background:var(--panel2) center/cover no-repeat;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;cursor:pointer}
-  .ma-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-  .ma-row .in{padding:10px;font-size:15px}
-  .ma-sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .ma-sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0}
-  .ma-sw button.on{border-color:#fff}
-  .ma-sec{font-size:12px;color:var(--muted);margin:14px 0 8px;letter-spacing:.04em;text-transform:uppercase}
-  /* MYART-END */
 </style>
 <style>
   :root{
@@ -345,6 +335,108 @@
   .chips span{font-size:12px;color:var(--muted);align-self:center}
   @media (max-width:360px){ .title{font-size:20px} .vinyl{width:80px;height:80px} .scale button{height:34px;font-size:13px} }
 </style>
+<style id="ma-css">
+  /* MYART-BEGIN страницы артистов */
+  .ma-ed{--ma:#a970ff}
+  .ma-ttl{font-size:19px;margin-top:2px}
+  .ma-hero{margin:10px 0 4px}
+  .ma-cv{position:relative;height:128px;border-radius:18px;overflow:hidden;cursor:pointer;
+         background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--ma) 45%,transparent),transparent 60%),linear-gradient(135deg,#2a1258,#12062a);
+         background-size:cover;background-position:center;border:1px solid color-mix(in srgb,var(--ma) 45%,var(--line))}
+  .ma-cv.has::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(11,4,22,.75))}
+  .ma-cvph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:22px;gap:4px;color:#e9ddff;font-size:14px}
+  .ma-cvph .i{width:26px;height:26px;opacity:.85}
+  .ma-cvph small{font-family:system-ui,sans-serif;font-size:11px;color:var(--muted)}
+  .ma-cv.has .ma-cvph{display:none}
+  .ma-cvbtns{position:absolute;z-index:1;top:8px;right:8px;display:none;gap:6px}
+  .ma-cv.has .ma-cvbtns{display:flex}
+  .ma-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;border:0;background:rgba(11,4,22,.62);backdrop-filter:blur(6px);color:#fff;font-size:12px}
+  .ma-chip .i{width:15px;height:15px}
+  .ma-chip.ic{width:30px;padding:0;justify-content:center}
+  .ma-who{display:flex;align-items:flex-end;gap:12px;margin:-38px 0 0 14px;position:relative;z-index:2}
+  .ma-avw{position:relative;flex:none}
+  .ma-ava{width:84px;height:84px;border-radius:50%;background:var(--panel2) center/cover no-repeat;border:3px solid #160832;
+          box-shadow:0 0 0 2px var(--ma),0 8px 24px -6px color-mix(in srgb,var(--ma) 70%,transparent);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer}
+  .ma-ava .i{width:34px;height:34px}
+  .ma-avb{position:absolute;right:-2px;bottom:2px;width:28px;height:28px;border-radius:50%;border:2px solid #160832;background:var(--ma);color:#140629;display:flex;align-items:center;justify-content:center;padding:0}
+  .ma-avb .i{width:14px;height:14px}
+  .ma-wn{min-width:0;padding-bottom:6px}
+  .ma-wn b{display:block;font-size:20px;font-weight:400;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ma-tlnk{background:none;border:0;padding:0;margin-top:2px;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+  .ma-c{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+  .ma-h{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-hi);margin-bottom:10px}
+  .ma-h .i{width:16px;height:16px;color:var(--ma)}
+  .ma-h .n{margin-left:auto;letter-spacing:0;color:var(--muted)}
+  .ma-hint{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin:-4px 0 10px}
+  .ma-in{width:100%;background:rgba(10,3,24,.6);border:1px solid var(--line);border-radius:11px;padding:10px 11px;outline:none;font:15px system-ui,sans-serif;color:var(--text)}
+  .ma-in:focus{border-color:var(--ma)}
+  textarea.ma-in{min-height:88px;resize:vertical;line-height:1.4}
+  .ma-in.sm{font-size:13px;padding:8px 11px}
+  select.ma-in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+               background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .ma-lk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(58,29,110,.6)}
+  .ma-lk:first-child{border-top:0;padding-top:0}
+  .ma-lki{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.02em;
+          background:color-mix(in srgb,var(--ma) 18%,#1c0b3d);color:var(--ma);border:1px solid color-mix(in srgb,var(--ma) 35%,transparent)}
+  .ma-lki .i{width:18px;height:18px}
+  .ma-lkf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .ma-del{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;margin-top:3px}
+  .ma-del .i{width:14px;height:14px}
+  .ma-add{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--ma) 55%,var(--line));background:transparent;color:var(--ma);font-size:13px}
+  .ma-sw{display:flex;flex-wrap:wrap;gap:8px}
+  .ma-sw button{width:31px;height:31px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;color:#140629;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+  .ma-sw button .i{width:16px;height:16px;opacity:0}
+  .ma-sw button.on{box-shadow:0 0 0 2px #160832,0 0 0 4px #fff}
+  .ma-sw button.on .i{opacity:1}
+  .ma-tr{padding:8px 0;border-top:1px solid rgba(58,29,110,.6)}
+  .ma-tr:first-of-type{border-top:0}
+  .ma-tr .t{font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .ma-tr .t .i{width:14px;height:14px;color:var(--ma);flex:none}
+  .ma-foot{position:sticky;bottom:calc(-16px - var(--safe-b));margin:14px -16px calc(-16px - var(--safe-b));padding:12px 16px calc(12px + var(--safe-b));
+           background:linear-gradient(180deg,rgba(22,8,50,0),#160832 28%);display:flex;gap:8px;z-index:3}
+  .ma-foot .btn{flex:1}
+  .ma-foot .btn.primary{flex:2;background:var(--ma);color:#140629;box-shadow:0 6px 22px -8px var(--ma)}
+  .ma-note{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-top:10px}
+  /* карточка во вкладке «Я» */
+  .ma-me{position:relative;border-radius:16px;overflow:hidden;margin-top:4px;border:1px solid var(--line);background:#1a0a3a center/cover no-repeat}
+  .ma-me+.ma-me{margin-top:10px}
+  .ma-me .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,4,22,.25),rgba(11,4,22,.92) 70%)}
+  .ma-me .mi{position:relative;padding:44px 12px 12px;display:flex;gap:12px;align-items:center}
+  .ma-me .mav{width:56px;height:56px;border-radius:50%;flex:none;background:var(--panel2) center/cover no-repeat;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .ma-me .mav .i{width:24px;height:24px}
+  .ma-me .mnm{font-size:18px;line-height:1.15}
+  .ma-me .mst{font:12px system-ui,sans-serif;color:var(--muted);margin-top:3px}
+  .ma-me .mst b{color:var(--ok);font-weight:500}
+  .ma-me .mbt{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 12px}
+  .ma-me .mbt .btn{padding:9px 8px;font-size:13px}
+  .ma-me .mbt .btn.primary{grid-column:1/-1}
+  /* имя артиста — ссылка на страницу */
+  .ma-al{display:inline-flex;align-items:center;gap:2px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;
+         text-decoration:underline;text-decoration-color:rgba(198,162,255,.45);text-underline-offset:3px}
+  .ma-al:active{color:var(--accent-hi)}
+  .ma-al .i{width:13px;height:13px;opacity:.7}
+  /* страница артиста внутри приложения */
+  .ma-view{position:fixed;inset:0;z-index:60;background:#0b0416;display:none;flex-direction:column}
+  .ma-view.on{display:flex;animation:up .22s ease}
+  .ma-vh{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:#12062a}
+  .ma-vh .ttl{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ma-vb{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13px}
+  .ma-vb .i{width:16px;height:16px}
+  .ma-vb.ic{padding:0;width:32px;justify-content:center}
+  .ma-vbody{position:relative;flex:1}
+  .ma-vbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0416}
+  .ma-vld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;pointer-events:none}
+  .ma-vld.off{display:none}
+  /* фото и обложки артистов в «Топе» */
+  .ma-av{display:inline-block;width:18px;height:18px;border-radius:50%;background:#24104c center/cover no-repeat;vertical-align:-4px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+  .pod .ma-pav{position:relative;width:50px;height:50px;margin:0 auto 10px;border-radius:50%;background:#24104c center/cover no-repeat;box-shadow:0 0 0 2px rgba(198,162,255,.7),0 6px 18px -6px rgba(0,0,0,.8)}
+  .pod.p1 .ma-pav{width:60px;height:60px;box-shadow:0 0 0 2px rgba(255,195,90,.9),0 0 22px -4px rgba(255,195,90,.6)}
+  .pod .ma-pav .medal{position:absolute;right:-7px;bottom:-5px;width:24px;height:24px;font-size:12px;margin:0;box-shadow:0 0 0 2px #160832}
+  .pod.ma-cvd{background-size:cover;background-position:center}
+  .months button.ma-arts{color:var(--accent-hi);border-color:rgba(169,112,255,.55)}
+  /* MYART-END */
+</style>
+
 </head>
 <body>
 <div class="pattern" id="pattern"></div>
@@ -1529,14 +1621,26 @@ const YRS = [{ year:2025, fan:5, list:[["Ангел", "Bruised", "https://www.yo
 
 boot();
 
-/* MYART-BEGIN ===== своя страница артиста (artist.html) ===== */
+
+/* MYART-BEGIN ===== страницы артистов (artist.html) ===== */
 const FB_API = 'https://script.google.com/macros/s/AKfycbz42bca44y63-seRiknEo22DkQYHdCtYLWpf3LONQ8d__4y30BovUx0UQz-QUVjH3q6CQ/exec';
+const FB_DB = 'https://nonamechart-default-rtdb.europe-west1.firebasedatabase.app';
 const ART_BASE = 'https://opus-omni.github.io/nnc-live/artist.html';
 const MA_COLORS = ['#a970ff','#ff5fa2','#ff7a45','#ffc53d','#5cdb95','#36cfc9','#4096ff','#ffffff'];
+const MA_PLAT = [[/music\.yandex|ya\.cc/,'Яндекс Музыка','ЯМ'],[/(^|\.)vk\.(com|ru)|vk\.link/,'ВКонтакте','VK'],[/t\.me|telegram/,'Telegram','TG'],
+  [/youtu/,'YouTube','YT'],[/spotify/,'Spotify','SP'],[/soundcloud/,'SoundCloud','SC'],[/music\.apple|itunes/,'Apple Music','AM'],
+  [/instagram/,'Instagram','IG'],[/tiktok/,'TikTok','TT'],[/zvuk\.com/,'Звук','ЗВ'],[/band\.link|bandlink|bnd\.link/,'BandLink','BL'],
+  [/twitch/,'Twitch','TW'],[/boosty/,'Boosty','BO'],[/mts/,'МТС Музыка','МТС'],[/bandcamp/,'Bandcamp','BC']];
 const maKey = t => String(t || '').toLowerCase().replace(/[^a-zа-яё0-9]/gi, '');
+function maPlat(u) {
+  u = String(u || '').trim(); if (!u) return null;
+  const f = MA_PLAT.find(x => x[0].test(u.toLowerCase()));
+  if (f) return { name: f[1], ab: f[2] };
+  try { const h = new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); return { name: h, ab: h.slice(0, 2).toUpperCase() }; } catch (e) { return null; }
+}
 async function artApi(op, extra) {
   if (MOCK) return new Promise(r => setTimeout(() => r(op === 'mine'
-    ? { ok:true, published:false, pages:[{ s:'demo', name:'Демо', live:true, tracks:['Первый трек','Застывший космос'], custom:S.maMock || null }] }
+    ? { ok:true, published:true, pages:[{ s:'demo', name:'Демо', live:true, tracks:['Первый трек','Застывший космос'], custom:S.maMock || null }] }
     : (S.maMock = Object.assign({}, S.maMock || {}, JSON.parse(extra.data)), { ok:true, custom:S.maMock })), 300));
   const body = new URLSearchParams(Object.assign({ api:'fb', a:'artist', op, init: INIT }, extra || {}));
   const r = await fetch(FB_API, { method:'POST', body });
@@ -1544,23 +1648,178 @@ async function artApi(op, extra) {
   if (!j.ok) throw new Error(j.error || 'Ошибка');
   return j;
 }
+function artUrl(slug, test) { return ART_BASE + (slug || test ? '?' : '') + (test ? 'test' + (slug ? '&' : '') : '') + (slug ? 'a=' + encodeURIComponent(slug) : ''); }
+function maUrl(s) { return artUrl(s, !(S.ma && S.ma.published)); }
+function artOpen(slug) { haptic('light'); artView(artUrl(slug)); }
+/** Страница артиста — внутри приложения: полноэкранный слой с той же страницей сайта (тот же сайт github.io — встраивается без ограничений). */
+let MA_VBACK = null;
+function artView(u) {
+  let v = $('maView');
+  if (!v) {
+    v = document.createElement('div'); v.id = 'maView'; v.className = 'ma-view';
+    v.innerHTML = `<div class="ma-vh"><button class="ma-vb" id="maVBack">${ic('x')} Закрыть</button><div class="ttl" id="maVT">Страница артиста</div>
+      <button class="ma-vb ic" id="maVShare" aria-label="Поделиться">${ic('share')}</button></div>
+      <div class="ma-vbody"><iframe id="maVF" title="Страница артиста"></iframe><div class="ma-vld" id="maVL">Загружаю страницу…</div></div>`;
+    document.body.appendChild(v);
+    $('maVBack').onclick = artViewBack;
+    $('maVShare').onclick = () => { const f = $('maVF'); let u2 = f.dataset.u; try { u2 = f.contentWindow.location.href.replace(/[?&]app\b/, '').replace(/\?$/, ''); } catch (e) {}
+      haptic('light'); try { if (TG && TG.openTelegramLink) return TG.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(u2)); } catch (e) {} toast(copyText(u2) ? 'Ссылка скопирована' : u2); };
+    $('maVF').onload = artViewLoaded;
+  }
+  const f = $('maVF'); f.dataset.u = u; f.dataset.n = '0'; $('maVL').classList.remove('off'); $('maVT').textContent = 'Страница артиста';
+  f.src = u;
+  v.classList.add('on'); document.body.style.overflow = 'hidden';
+  try { if (TG && TG.BackButton) { if (!MA_VBACK) { MA_VBACK = artViewBack; TG.BackButton.onClick(MA_VBACK); } TG.BackButton.show(); } } catch (e) {}
+}
+function artViewLoaded() {
+  const f = $('maVF'); $('maVL').classList.add('off');
+  f.dataset.n = String(+f.dataset.n + 1);
+  $('maVBack').innerHTML = +f.dataset.n > 1 ? '‹ Назад' : ic('x') + ' Закрыть';
+  try {
+    const d = f.contentDocument; if (!d) return;
+    $('maVT').textContent = (d.title || 'Страница артиста').replace(/\s*[—|·-]\s*НоуНейм Чарт.*$/i, '') || 'Страница артиста';
+    // внешние ссылки (площадки, бот) — средствами Telegram, а не внутри слоя
+    d.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      const href = a.href, out = a.target === '_blank' || new URL(href).origin !== location.origin;
+      if (!out) return;
+      e.preventDefault();
+      if (/^https:\/\/t\.me\//i.test(href) && TG && TG.openTelegramLink) TG.openTelegramLink(href); else openLink(href);
+    }, true);
+  } catch (e) { console.warn('artView', e); }
+}
+function artViewBack() {
+  const f = $('maVF'), v = $('maView'); if (!v || !v.classList.contains('on')) return;
+  if (+f.dataset.n > 1) { f.dataset.n = String(+f.dataset.n - 2); try { f.contentWindow.history.back(); return; } catch (e) {} }
+  v.classList.remove('on'); f.src = 'about:blank'; document.body.style.overflow = '';
+  try { if (TG && TG.BackButton && !$('sheet').classList.contains('on')) TG.BackButton.hide(); } catch (e) {}
+}
+
+/* ---- индекс артистов: имя/другие написания → адрес страницы ---- */
+let ART_IDX = null, ART_IDX_P = null;
+function artIdx() {
+  if (ART_IDX) return Promise.resolve(ART_IDX);
+  if (ART_IDX_P) return ART_IDX_P;
+  ART_IDX_P = (MOCK ? Promise.resolve([{ s:'demo', name:'Демо' }, { s:'angel', name:'Ангел' }])
+    : fetch(FB_DB + '/pub/artistsIdx/list.json').then(r => r.json()))
+    .then(list => { const m = {}; (list || []).forEach(a => { [a.name].concat(a.aka || []).forEach(n => { const k = maKey(n); if (k && !m[k]) m[k] = a.s; }); }); ART_IDX = m; return m; })
+    .catch(e => { console.warn('artIdx', e); ART_IDX_P = null; return {}; });
+  return ART_IDX_P;
+}
+const ART_SPLIT = /(\s*(?:,|&|\+|\/|×|\s(?:feat\.?|ft\.?|x|и|and|vs\.?)\s)\s*)/i;
+/** «A feat. B» → HTML, где у каждого найденного артиста — кнопка на его страницу. */
+function artLinksHtml(name, m) {
+  const whole = m[maKey(name)];
+  const btn = (txt, s) => `<button class="ma-al" onclick="event.stopPropagation();artOpen('${esc(s)}')">${esc(txt)}${ic('ext')}</button>`;
+  if (whole) return btn(name, whole);
+  const parts = String(name).split(ART_SPLIT);
+  let hit = false;
+  const html = parts.map((p, i) => { if (i % 2) return esc(p); const s = m[maKey(p)]; if (s) { hit = true; return btn(p, s); } return esc(p); }).join('');
+  return hit ? html : null;
+}
+function artLinkify(root) {
+  if (!root) return;
+  const els = Array.from(root.querySelectorAll('.artist:not([data-al])'));
+  if (!els.length) return;
+  artIdx().then(m => els.forEach(el => {
+    if (!el.isConnected || el.dataset.al) return;
+    el.dataset.al = '1';
+    const h = artLinksHtml(el.textContent.trim(), m); if (h) el.innerHTML = h;
+  }));
+}
+// карточка трека, оценка, «Сейчас играет»
+const _maOpenTrack = openTrack;
+openTrack = function () { const r = _maOpenTrack.apply(this, arguments); artLinkify($('sheetBd')); return r; };
+if (typeof rateSheet === 'function') { const _maRate = rateSheet; rateSheet = function () { const r = _maRate.apply(this, arguments); artLinkify($('sheetBd')); return r; }; }
+const _maRenderNow = renderNow;
+renderNow = function () { const r = _maRenderNow.apply(this, arguments); artLinkify($('now')); return r; };
+// «Артисты» в ленте месяцев «Топа»
+const _maRenderMonths = renderMonths;
+renderMonths = function () {
+  _maRenderMonths.apply(this, arguments);
+  const box = $('months'); if (!box || box.querySelector('.ma-arts')) return;
+  const b = document.createElement('button'); b.className = 'ma-arts'; b.innerHTML = ic('user') + ' Артисты';
+  b.onclick = () => { haptic('light'); artView(artUrl('')); };
+  const fame = box.querySelector('.fame'); fame ? fame.after(b) : box.prepend(b);
+};
+
+/* ---- фото и обложки артистов в «Топе» ---- */
+let ART_CUS = null;                       // слаги, у которых есть оформление (shallow — без картинок)
+const ART_PIC = {};                       // slug → Promise<{ img, cover }>
+function artCustomSet() {
+  if (!ART_CUS) ART_CUS = (MOCK ? Promise.resolve({ demo: true }) : fetch(FB_DB + '/pub/artistCustom.json?shallow=true').then(r => r.json()))
+    .then(o => o || {}).catch(() => { ART_CUS = null; return {}; });
+  return ART_CUS;
+}
+function artPic(slug, withCover) {
+  const k = slug + (withCover ? '|c' : '');
+  if (!ART_PIC[k]) {
+    const get = f => MOCK ? Promise.resolve(S.maMock && S.maMock[f] || '') : fetch(FB_DB + '/pub/artistCustom/' + encodeURIComponent(slug) + '/' + f + '.json').then(r => r.json()).catch(() => '');
+    ART_PIC[k] = Promise.all([get('img'), withCover ? get('cover') : '']).then(([img, cover]) => ({ img: img || '', cover: cover || '' }));
+  }
+  return ART_PIC[k];
+}
+/** Первый артист из строки «A feat. B», у которого есть страница. */
+function artSlugOf(name, m) {
+  const w = m[maKey(name)]; if (w) return w;
+  const parts = String(name).split(ART_SPLIT).filter((_, i) => i % 2 === 0);
+  for (const p of parts) { const s = m[maKey(p)]; if (s) return s; }
+  return null;
+}
+const maCssU = u => `url('${String(u).replace(/'/g, '%27')}')`;
+async function artDecorateTop() {
+  const t = S.tops && S.tops[S.month], box = $('top'); if (!t || !t.list || !box) return;
+  const [m, has] = await Promise.all([artIdx(), artCustomSet()]);
+  if (S.tops[S.month] !== t) return;
+  box.querySelectorAll('[data-ti]:not([data-ma])').forEach(el => {
+    const x = t.list[+el.dataset.ti]; if (!x) return;
+    el.dataset.ma = '1';
+    const slug = artSlugOf(x.artist, m); if (!slug || !has[slug]) return;
+    const pod = el.classList.contains('pod');
+    artPic(slug, pod).then(c => {
+      if (!el.isConnected) return;
+      if (pod) {
+        const md = el.querySelector('.medal');
+        if (c.img && md) { const w = document.createElement('div'); w.className = 'ma-pav'; w.style.backgroundImage = maCssU(c.img); md.replaceWith(w); w.appendChild(md); }
+        if (c.cover) { el.classList.add('ma-cvd'); el.style.backgroundImage = `linear-gradient(180deg,rgba(22,8,50,.5),rgba(22,8,50,.93) 72%),${maCssU(c.cover)}`; }
+      } else if (c.img) {
+        const a = el.querySelector('.t .a');
+        if (a && !a.querySelector('.ma-av')) { const i = document.createElement('span'); i.className = 'ma-av'; i.style.backgroundImage = maCssU(c.img); a.prepend(i); }
+      }
+    });
+  });
+}
+const _maRenderTop = renderTop;
+renderTop = function () { const r = _maRenderTop.apply(this, arguments); artDecorateTop(); return r; };
+
+/* ---- своя страница во вкладке «Я» ---- */
 const _maRenderMe = renderMe;
 renderMe = function () { _maRenderMe(); const box = document.createElement('div'); box.id = 'myArt'; $('me').appendChild(box); maLoad(); };
 async function maLoad() {
   if (!inTg && !MOCK) return;
   try { const j = S.ma && Date.now() - S.ma.t < 60000 ? S.ma : Object.assign(await artApi('mine'), { t: Date.now() }); S.ma = j; maDraw(); } catch (e) { console.warn('myArt', e); }
 }
-function maUrl(s) { return ART_BASE + '?' + (S.ma.published ? '' : 'test&') + 'a=' + encodeURIComponent(s); }
 function maDraw() {
   const box = $('myArt'), j = S.ma; if (!box || !j) return;
   const show = j.published || /[?&]artist/.test(location.search) || MOCK;
   if (!show || !j.pages.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<div class="card"><h2>Моя страница артиста</h2>
-    <div class="small muted" style="margin:-4px 0 10px">Ваши треки в чарте собраны на отдельной странице — со всеми местами и медалями. Добавьте фото, пару слов о себе и ссылки на площадки.</div>
-    ${j.pages.map((p, i) => `<div class="it"><div class="t"><div class="b">${esc(p.name)}</div><div class="a">${p.custom ? 'оформлена' : 'ещё не оформлена'}</div></div>
-      <div class="r" style="display:flex;gap:6px"><button class="btn sm" onclick="openLink(maUrl(S.ma.pages[${i}].s))">${ic('ext')}</button><button class="btn sm primary" onclick="maEdit(${i})">${ic('pencil')} Оформить</button></div></div>`).join('')}</div>`;
+  box.innerHTML = `<div class="card"><h2>${j.pages.length > 1 ? 'Мои страницы артиста' : 'Моя страница артиста'}</h2>
+    <div class="small muted" style="margin:-4px 0 12px">Все ваши треки в чарте — с местами, медалями и оценками жюри. Добавьте фото, пару слов о себе и ссылки — и делитесь страницей со слушателями.</div>
+    ${j.pages.map((p, i) => { const c = p.custom || {};
+      return `<div class="ma-me" style="${c.cover ? `background-image:url('${c.cover}')` : ''}"><div class="sh"></div>
+        <div class="mi"><div class="mav" style="${c.img ? `background-image:url('${c.img}')` : ''}">${c.img ? '' : ic('user')}</div>
+          <div style="min-width:0"><div class="mnm">${esc(p.name)}</div><div class="mst">${p.custom ? '<b>● оформлена</b>' : 'ещё не оформлена'} · ${(p.tracks || []).length} ${plural((p.tracks || []).length, 'трек', 'трека', 'треков')}</div></div></div>
+        <div class="mbt"><button class="btn primary" onclick="maEdit(${i})">${ic('pencil')} ${p.custom ? 'Изменить оформление' : 'Оформить страницу'}</button>
+          <button class="btn" onclick="artView(maUrl(S.ma.pages[${i}].s))">${ic('ext')} Открыть</button>
+          <button class="btn" onclick="maShare(${i})">${ic('share')} Поделиться</button></div></div>`; }).join('')}</div>`;
 }
-/** Картинку уменьшаем прямо в телефоне: аватар 320×320, обложка до 1200 px по ширине. */
+function maShare(i) {
+  const p = S.ma.pages[i], u = maUrl(p.s);
+  haptic('light');
+  try { if (TG && TG.openTelegramLink) return TG.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent('Мои треки в НоуНейм Чарте — ' + p.name)); } catch (e) {}
+  toast(copyText(u) ? 'Ссылка скопирована' : u);
+}
+/** Картинку уменьшаем прямо в телефоне: аватар 320×320, обложка 1200×500. */
 function maImg(file, w, h, limit) {
   return new Promise((ok, bad) => {
     const url = URL.createObjectURL(file), im = new Image();
@@ -1578,62 +1837,97 @@ function maImg(file, w, h, limit) {
     im.src = url;
   });
 }
+
+/* ---- редактор ---- */
 function maEdit(i) {
   const p = S.ma.pages[i], c = p.custom || {};
   S.mae = { i, img: c.img || '', cover: c.cover || '', color: c.color || '', links: (c.links || []).map(l => Object.assign({}, l)), listen: Object.assign({}, c.listen || {}) };
   if (!S.mae.links.length) S.mae.links.push({ t:'', u:'' });
   const tracks = Array.from(new Set(p.tracks || []));
-  openSheet(`<div class="hd"><div><div class="small muted">Страница артиста</div><div style="font-size:18px;margin-top:2px">${esc(p.name)}</div></div><button class="btn sm" onclick="closeSheet()">${ic('x')}</button></div>
-    <div class="ma-sec">Фото и обложка</div>
-    <div style="display:flex;gap:12px;align-items:center"><div class="ma-ava" id="maAva">${ic('user')}</div>
-      <div style="flex:1;display:flex;flex-direction:column;gap:6px"><button class="btn sm" onclick="$('maAvaIn').click()">${ic('image')} Выбрать фото</button><button class="btn sm" onclick="S.mae.img='';maPrev()">Убрать фото</button></div></div>
-    <div class="ma-cv" id="maCv" style="margin-top:10px" onclick="$('maCvIn').click()">Обложка шапки — нажмите, чтобы выбрать</div>
-    <div style="text-align:right;margin-top:4px"><button class="btn sm" onclick="S.mae.cover='';maPrev()">Убрать обложку</button></div>
+  openSheet(`<div class="ma-ed" id="maEd">
+    <div class="hd"><div style="min-width:0"><div class="small muted">Оформление страницы</div><div class="ma-ttl">${esc(p.name)}</div></div><button class="x" onclick="closeSheet()">${ic('x')}</button></div>
+    <div class="ma-hero">
+      <div class="ma-cv" id="maCv">
+        <div class="ma-cvph">${ic('image')}<span>Добавить обложку</span><small>широкая картинка — шапка страницы</small></div>
+        <div class="ma-cvbtns"><button class="ma-chip" id="maCvCh">${ic('image')} Сменить</button><button class="ma-chip ic" id="maCvDel" aria-label="Убрать обложку">${ic('x')}</button></div>
+      </div>
+      <div class="ma-who">
+        <div class="ma-avw"><div class="ma-ava" id="maAva"></div><button class="ma-avb" id="maAvB" aria-label="Выбрать фото">${ic('pencil')}</button></div>
+        <div class="ma-wn"><b>${esc(p.name)}</b><button class="ma-tlnk" id="maAvDel">Убрать фото</button></div>
+      </div>
+    </div>
     <input type="file" id="maAvaIn" accept="image/*" hidden><input type="file" id="maCvIn" accept="image/*" hidden>
-    <div class="ma-sec">О себе</div>
-    <textarea class="in" id="maBio" maxlength="300" placeholder="Пара слов: жанр, город, о чём ваша музыка">${esc(c.bio || '')}</textarea>
-    <div class="small muted" style="text-align:right;margin-top:4px"><span id="maBioN">0</span>/300</div>
-    <div class="ma-sec">Ссылки: площадки и соцсети</div>
-    <div id="maLinks"></div><button class="btn sm" onclick="maLinkAdd()">+ Ещё ссылка</button>
-    <div class="ma-sec">Цвет страницы</div>
-    <div class="ma-sw" id="maSw"></div>
-    ${tracks.length ? `<div class="ma-sec">Закрепить трек наверху</div>
-    <select class="in" id="maPin"><option value="">— не закреплять —</option>${tracks.map(t => `<option ${maKey(t) === maKey(c.pin) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
-    <div class="ma-sec">Где послушать треки</div><div class="small muted" style="margin-bottom:8px">Ссылка на трек на площадке — на странице появится кнопка «Слушать».</div>
-    ${tracks.map((t, k) => `<label class="f" style="margin-bottom:8px"><span>${esc(t)}</span><input class="in" data-mal="${esc(maKey(t))}" inputmode="url" placeholder="https://" value="${esc(S.mae.listen[maKey(t)] || '')}"></label>`).join('')}` : ''}
-    <button class="btn primary wide" id="maSave" style="margin-top:14px">Сохранить</button>
-    <div class="small muted" style="margin-top:10px">Изменения сразу видны на странице. Ведущий может отменить правку, если что-то не так. Места, баллы и треки меняет только чарт.</div>`);
+
+    <div class="ma-c"><div class="ma-h">${ic('pencil')} О себе <span class="n"><span id="maBioN">0</span>/300</span></div>
+      <textarea class="ma-in" id="maBio" maxlength="300" placeholder="Пара слов: жанр, город, о чём ваша музыка">${esc(c.bio || '')}</textarea></div>
+
+    <div class="ma-c"><div class="ma-h">${ic('link')} Ссылки</div>
+      <div class="ma-hint">Площадки и соцсети — на странице появятся кнопками. Подпись можно не писать: подставим по ссылке.</div>
+      <div id="maLinks"></div><button class="ma-add" onclick="maLinkAdd()">+ Добавить ссылку</button></div>
+
+    <div class="ma-c"><div class="ma-h">${ic('star')} Цвет страницы</div><div class="ma-sw" id="maSw"></div></div>
+
+    ${tracks.length ? `<div class="ma-c"><div class="ma-h">${ic('note')} Треки</div>
+      <div class="ma-hint">Закреплённый трек стоит первым. Ссылка на трек на площадке — кнопка «Слушать» у трека.</div>
+      <select class="ma-in" id="maPin" style="margin-bottom:10px"><option value="">Не закреплять</option>${tracks.map(t => `<option value="${esc(t)}" ${maKey(t) === maKey(c.pin) ? 'selected' : ''}>Закрепить: ${esc(t)}</option>`).join('')}</select>
+      ${tracks.map(t => `<div class="ma-tr"><div class="t">${ic('play')}${esc(t)}</div><input class="ma-in sm" data-mal="${esc(maKey(t))}" inputmode="url" placeholder="https://… где послушать" value="${esc(S.mae.listen[maKey(t)] || '')}"></div>`).join('')}</div>` : ''}
+
+    <div class="ma-note">Изменения сразу видны на странице. Ведущий может отменить правку, если что-то не так. Места, баллы и треки меняет только чарт.</div>
+    <div class="ma-foot"><button class="btn" onclick="artView(maUrl(S.ma.pages[${i}].s))">${ic('ext')} Страница</button><button class="btn primary" id="maSave">Сохранить</button></div>
+  </div>`);
   const bio = $('maBio'), n = () => { $('maBioN').textContent = bio.value.length; }; bio.oninput = n; n();
   const pick = (inp, w, h, lim, key) => { $(inp).onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { S.mae[key] = await maImg(f, w, h, lim); haptic('light'); maPrev(); } catch (x) { toast(x.message, true); } }; };
   pick('maAvaIn', 320, 320, 290000, 'img'); pick('maCvIn', 1200, 500, 480000, 'cover');
+  const cvPick = () => $('maCvIn').click(), avPick = () => $('maAvaIn').click();
+  $('maCv').onclick = e => { if (!e.target.closest('#maCvDel')) cvPick(); };
+  $('maCvDel').onclick = e => { e.stopPropagation(); S.mae.cover = ''; haptic('light'); maPrev(); };
+  $('maAva').onclick = avPick; $('maAvB').onclick = avPick;
+  $('maAvDel').onclick = () => { S.mae.img = ''; haptic('light'); maPrev(); };
   $('maSave').onclick = maSave;
   maPrev(); maLinksDraw(); maSwDraw();
 }
 function maPrev() {
   const e = S.mae, a = $('maAva'), cv = $('maCv');
   a.style.backgroundImage = e.img ? `url('${e.img}')` : ''; a.innerHTML = e.img ? '' : ic('user');
-  cv.style.backgroundImage = e.cover ? `linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.15)),url('${e.cover}')` : ''; cv.textContent = e.cover ? '' : 'Обложка шапки — нажмите, чтобы выбрать';
+  $('maAvDel').style.visibility = e.img ? '' : 'hidden';
+  cv.style.backgroundImage = e.cover ? `url('${e.cover}')` : ''; cv.classList.toggle('has', !!e.cover);
+  $('maEd').style.setProperty('--ma', e.color || '#a970ff');
 }
 function maLinksDraw() {
-  $('maLinks').innerHTML = S.mae.links.map((l, k) => `<div class="ma-row"><input class="in" style="flex:0 0 34%" maxlength="30" placeholder="Подпись" value="${esc(l.t)}" oninput="S.mae.links[${k}].t=this.value">
-    <input class="in" inputmode="url" placeholder="https://…" value="${esc(l.u)}" oninput="S.mae.links[${k}].u=this.value.trim()"><button class="btn sm" onclick="S.mae.links.splice(${k},1);maLinksDraw()">${ic('x')}</button></div>`).join('');
+  $('maLinks').innerHTML = S.mae.links.map((l, k) => { const pl = maPlat(l.u);
+    return `<div class="ma-lk"><div class="ma-lki" id="maLi${k}">${pl ? esc(pl.ab) : ic('link')}</div>
+      <div class="ma-lkf"><input class="ma-in" inputmode="url" placeholder="https://… ссылка" value="${esc(l.u)}" oninput="maLinkU(${k},this.value)">
+        <input class="ma-in sm" id="maLt${k}" maxlength="30" placeholder="${pl ? 'Подпись: ' + esc(pl.name) : 'Подпись (необязательно)'}" value="${esc(l.t)}" oninput="S.mae.links[${k}].t=this.value"></div>
+      <button class="ma-del" aria-label="Удалить ссылку" onclick="S.mae.links.splice(${k},1);if(!S.mae.links.length)S.mae.links.push({t:'',u:''});maLinksDraw()">${ic('x')}</button></div>`; }).join('');
+}
+function maLinkU(k, v) {
+  S.mae.links[k].u = v.trim();
+  const pl = maPlat(v);
+  $('maLi' + k).innerHTML = pl ? esc(pl.ab) : ic('link');
+  $('maLt' + k).placeholder = pl ? 'Подпись: ' + pl.name : 'Подпись (необязательно)';
 }
 function maLinkAdd() { if (S.mae.links.length >= 8) { toast('Не больше 8 ссылок', true); return; } S.mae.links.push({ t:'', u:'' }); maLinksDraw(); }
 function maSwDraw() {
-  $('maSw').innerHTML = MA_COLORS.map(c => `<button style="background:${c}" class="${(S.mae.color || '#a970ff') === c ? 'on' : ''}" onclick="S.mae.color='${c}';maSwDraw()"></button>`).join('');
+  const cur = S.mae.color || '#a970ff';
+  $('maSw').innerHTML = MA_COLORS.map(c => `<button style="background:${c}" class="${cur === c ? 'on' : ''}" aria-label="Цвет ${c}" onclick="S.mae.color='${c}';haptic('light');maSwDraw();maPrev()">${ic('check')}</button>`).join('');
 }
 async function maSave() {
   const e = S.mae, p = S.ma.pages[e.i], btn = $('maSave');
-  const bad = [].concat(e.links.filter(l => l.u && !/^https?:\/\/\S+$/i.test(l.u)).map(() => 1));
-  document.querySelectorAll('[data-mal]').forEach(x => { const v = x.value.trim(); if (v && !/^https?:\/\/\S+$/i.test(v)) bad.push(1); e.listen[x.dataset.mal] = v; });
-  if (bad.length) { toast('Ссылки должны начинаться с https://', true); haptic('err'); return; }
-  const data = { bio: $('maBio').value, links: e.links.filter(l => l.u), color: e.color === '#a970ff' ? '' : e.color, img: e.img, cover: e.cover,
+  const fix = u => u && !/^https?:\/\//i.test(u) && /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? 'https://' + u : u;
+  e.links.forEach(l => { l.u = fix(l.u); });
+  const bad = e.links.filter(l => l.u && !/^https?:\/\/\S+$/i.test(l.u)).length;
+  let badL = 0;
+  document.querySelectorAll('[data-mal]').forEach(x => { const v = fix(x.value.trim()); if (v && !/^https?:\/\/\S+$/i.test(v)) badL++; e.listen[x.dataset.mal] = v; });
+  if (bad || badL) { toast('Проверьте ссылки — они должны начинаться с https://', true); haptic('err'); return; }
+  const links = e.links.filter(l => l.u).map(l => ({ t: (l.t || '').trim() || (maPlat(l.u) || {}).name || 'Ссылка', u: l.u }));
+  const data = { bio: $('maBio').value, links, color: e.color === '#a970ff' ? '' : e.color, img: e.img, cover: e.cover,
                  pin: $('maPin') ? $('maPin').value : '', listen: e.listen };
   btn.disabled = true; btn.textContent = 'Сохраняю…';
   try {
     const j = await artApi('save', { s: p.s, data: JSON.stringify(data) });
     p.custom = j.custom; haptic('ok'); closeSheet(); toast('Страница обновлена'); maDraw();
+    ART_CUS = null; Object.keys(ART_PIC).forEach(k => { if (k.split('|')[0] === p.s) delete ART_PIC[k]; });
   } catch (x) { toast(x.message, true); haptic('err'); btn.disabled = false; btn.textContent = 'Сохранить'; }
 }
 /* MYART-END */
