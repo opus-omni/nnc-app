@@ -1672,7 +1672,9 @@ function artViewLoaded() {
   $('maVBack').innerHTML = +f.dataset.n > 1 ? '‹ Назад' : ic('x') + ' Закрыть';
   try {
     const d = f.contentDocument; if (!d) return;
-    $('maVT').textContent = (d.title || 'Страница артиста').replace(/\s*[—|·-]\s*НоуНейм Чарт.*$/i, '') || 'Страница артиста';
+    // заголовок страница ставит после загрузки данных — следим за ним
+    const upd = () => { const t = d.title || ''; $('maVT').textContent = /^НоуНейм Чарт/i.test(t) ? 'Артисты' : (t.replace(/\s*[—|·-]\s*НоуНейм Чарт.*$/i, '') || 'Страница артиста'); };
+    upd(); new MutationObserver(upd).observe(d.head, { subtree: true, childList: true, characterData: true });
     // внешние ссылки (площадки, бот) — средствами Telegram, а не внутри слоя
     d.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
