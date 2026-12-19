@@ -409,7 +409,6 @@
   .ma-me .mst b{color:var(--ok);font-weight:500}
   .ma-me .mbt{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 12px}
   .ma-me .mbt .btn{padding:9px 8px;font-size:13px}
-  .ma-me .mbt .btn.primary{grid-column:1/-1}
   /* страница артиста внутри приложения */
   .ma-view{position:fixed;inset:0;z-index:60;background:#0b0416;display:none;flex-direction:column}
   .ma-view.on{display:flex;animation:up .22s ease}
@@ -431,6 +430,7 @@
   .months button.ma-arts{color:var(--accent-hi);border-color:rgba(169,112,255,.55)}
   /* MYART-END */
 </style>
+
 
 </head>
 <body>
@@ -1617,6 +1617,7 @@ const YRS = [{ year:2025, fan:5, list:[["Ангел", "Bruised", "https://www.yo
 boot();
 
 
+
 /* MYART-BEGIN ===== страницы артистов (artist.html) ===== */
 const FB_API = 'https://script.google.com/macros/s/AKfycbz42bca44y63-seRiknEo22DkQYHdCtYLWpf3LONQ8d__4y30BovUx0UQz-QUVjH3q6CQ/exec';
 const FB_DB = 'https://nonamechart-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1652,13 +1653,10 @@ function artView(u) {
   let v = $('maView');
   if (!v) {
     v = document.createElement('div'); v.id = 'maView'; v.className = 'ma-view';
-    v.innerHTML = `<div class="ma-vh"><button class="ma-vb" id="maVBack">${ic('x')} Закрыть</button><div class="ttl" id="maVT">Страница артиста</div>
-      <button class="ma-vb ic" id="maVShare" aria-label="Поделиться">${ic('share')}</button></div>
+    v.innerHTML = `<div class="ma-vh"><button class="ma-vb" id="maVBack">${ic('x')} Закрыть</button><div class="ttl" id="maVT">Страница артиста</div></div>
       <div class="ma-vbody"><iframe id="maVF" title="Страница артиста"></iframe><div class="ma-vld" id="maVL">Загружаю страницу…</div></div>`;
     document.body.appendChild(v);
     $('maVBack').onclick = artViewBack;
-    $('maVShare').onclick = () => { const f = $('maVF'); let u2 = f.dataset.u; try { u2 = f.contentWindow.location.href.replace(/[?&]app\b/, '').replace(/\?$/, ''); } catch (e) {}
-      haptic('light'); try { if (TG && TG.openTelegramLink) return TG.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(u2)); } catch (e) {} toast(copyText(u2) ? 'Ссылка скопирована' : u2); };
     $('maVF').onload = artViewLoaded;
   }
   const f = $('maVF'); f.dataset.u = u; f.dataset.n = '0'; $('maVL').classList.remove('off'); $('maVT').textContent = 'Страница артиста';
@@ -1799,20 +1797,13 @@ function maDraw() {
   const show = j.published || /[?&]artist/.test(location.search) || MOCK;
   if (!show || !j.pages.length) { box.innerHTML = ''; return; }
   box.innerHTML = `<div class="card"><h2>${j.pages.length > 1 ? 'Мои страницы артиста' : 'Моя страница артиста'}</h2>
-    <div class="small muted" style="margin:-4px 0 12px">Все ваши треки в чарте — с местами, медалями и оценками жюри. Добавьте фото, пару слов о себе и ссылки — и делитесь страницей со слушателями.</div>
+    <div class="small muted" style="margin:-4px 0 12px">Все ваши треки в чарте — с местами, медалями и оценками жюри. Добавьте фото, пару слов о себе и ссылки на площадки.</div>
     ${j.pages.map((p, i) => { const c = p.custom || {};
       return `<div class="ma-me" style="${c.cover ? `background-image:url('${c.cover}')` : ''}"><div class="sh"></div>
         <div class="mi"><div class="mav" style="${c.img ? `background-image:url('${c.img}')` : ''}">${c.img ? '' : ic('user')}</div>
           <div style="min-width:0"><div class="mnm">${esc(p.name)}</div><div class="mst">${p.custom ? '<b>● оформлена</b>' : 'ещё не оформлена'} · ${(p.tracks || []).length} ${plural((p.tracks || []).length, 'трек', 'трека', 'треков')}</div></div></div>
-        <div class="mbt"><button class="btn primary" onclick="maEdit(${i})">${ic('pencil')} ${p.custom ? 'Изменить оформление' : 'Оформить страницу'}</button>
-          <button class="btn" onclick="artView(maUrl(S.ma.pages[${i}].s))">${ic('ext')} Открыть</button>
-          <button class="btn" onclick="maShare(${i})">${ic('share')} Поделиться</button></div></div>`; }).join('')}</div>`;
-}
-function maShare(i) {
-  const p = S.ma.pages[i], u = maUrl(p.s);
-  haptic('light');
-  try { if (TG && TG.openTelegramLink) return TG.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent('Мои треки в НоуНейм Чарте — ' + p.name)); } catch (e) {}
-  toast(copyText(u) ? 'Ссылка скопирована' : u);
+        <div class="mbt"><button class="btn primary" onclick="maEdit(${i})">${ic('pencil')} ${p.custom ? 'Изменить' : 'Оформить'}</button>
+          <button class="btn" onclick="artView(maUrl(S.ma.pages[${i}].s))">${ic('ext')} Открыть</button></div></div>`; }).join('')}</div>`;
 }
 /** Картинку уменьшаем прямо в телефоне: аватар 320×320, обложка 1200×500. */
 function maImg(file, w, h, limit) {
