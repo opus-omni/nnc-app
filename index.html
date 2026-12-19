@@ -1794,7 +1794,7 @@ renderTop = function () { const r = _maRenderTop.apply(this, arguments); artDeco
 
 /* ---- своя страница во вкладке «Я» ---- */
 const _maRenderMe = renderMe;
-renderMe = function () { _maRenderMe(); const box = document.createElement('div'); box.id = 'myArt'; $('me').appendChild(box); maLoad(); };
+renderMe = function () { _maRenderMe(); const box = document.createElement('div'); box.id = 'myArt'; $('me').prepend(box); maLoad(); };   // первой во вкладке «Я»
 async function maLoad() {
   if (!inTg && !MOCK) return;
   try { const j = S.ma && Date.now() - S.ma.t < 60000 ? S.ma : Object.assign(await artApi('mine'), { t: Date.now() }); S.ma = j; maDraw(); } catch (e) { console.warn('myArt', e); }
