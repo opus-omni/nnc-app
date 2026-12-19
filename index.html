@@ -410,11 +410,6 @@
   .ma-me .mbt{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 12px}
   .ma-me .mbt .btn{padding:9px 8px;font-size:13px}
   .ma-me .mbt .btn.primary{grid-column:1/-1}
-  /* имя артиста — ссылка на страницу */
-  .ma-al{display:inline-flex;align-items:center;gap:2px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;
-         text-decoration:underline;text-decoration-color:rgba(198,162,255,.45);text-underline-offset:3px}
-  .ma-al:active{color:var(--accent-hi)}
-  .ma-al .i{width:13px;height:13px;opacity:.7}
   /* страница артиста внутри приложения */
   .ma-view{position:fixed;inset:0;z-index:60;background:#0b0416;display:none;flex-direction:column}
   .ma-view.on{display:flex;animation:up .22s ease}
@@ -1707,32 +1702,36 @@ function artIdx() {
   return ART_IDX_P;
 }
 const ART_SPLIT = /(\s*(?:,|&|\+|\/|×|\s(?:feat\.?|ft\.?|x|и|and|vs\.?)\s)\s*)/i;
-/** «A feat. B» → HTML, где у каждого найденного артиста — кнопка на его страницу. */
-function artLinksHtml(name, m) {
-  const whole = m[maKey(name)];
-  const btn = (txt, s) => `<button class="ma-al" onclick="event.stopPropagation();artOpen('${esc(s)}')">${esc(txt)}${ic('ext')}</button>`;
-  if (whole) return btn(name, whole);
-  const parts = String(name).split(ART_SPLIT);
-  let hit = false;
-  const html = parts.map((p, i) => { if (i % 2) return esc(p); const s = m[maKey(p)]; if (s) { hit = true; return btn(p, s); } return esc(p); }).join('');
-  return hit ? html : null;
+/** Все артисты из строки «A feat. B», у которых есть страница: [{ name, s }]. */
+function artSlugsOf(name, m) {
+  const w = m[maKey(name)]; if (w) return [{ name: String(name).trim(), s: w }];
+  const out = [];
+  String(name).split(ART_SPLIT).forEach((p, i) => { if (i % 2) return; const s = m[maKey(p)]; if (s && !out.some(o => o.s === s)) out.push({ name: p.trim(), s }); });
+  return out;
 }
-function artLinkify(root) {
-  if (!root) return;
-  const els = Array.from(root.querySelectorAll('.artist:not([data-al])'));
-  if (!els.length) return;
-  artIdx().then(m => els.forEach(el => {
-    if (!el.isConnected || el.dataset.al) return;
-    el.dataset.al = '1';
-    const h = artLinksHtml(el.textContent.trim(), m); if (h) el.innerHTML = h;
-  }));
+/** Кнопка «Перейти к артисту» внизу карточки трека — рядом с «Картинкой для сторис». Карточка дорисовывается позже — ждём её. */
+function artTrackBtn(artist) {
+  const bd = $('sheetBd'); if (!bd || !artist) return;
+  const key = S.trkKey;
+  const put = m => {
+    const body = $('tkBody'); if (!body || S.trkKey !== key || $('maGoArt') || body.querySelector('.skel')) return false;
+    const L = artSlugsOf(artist, m); if (!L.length) return true;
+    const box = document.createElement('div'); box.id = 'maGoArt';
+    box.innerHTML = L.map(a => `<button class="btn wide" style="margin-top:10px" onclick="artOpen('${esc(a.s)}')">${ic('user')} ${L.length > 1 ? 'Перейти к артисту: ' + esc(a.name) : 'Перейти к артисту'}</button>`).join('');
+    const rateB = $('tkRate');
+    if (rateB) rateB.before(box); else body.appendChild(box);
+    if (!Array.from(body.querySelectorAll('button.btn.wide')).some(b => !box.contains(b) && b !== rateB)) box.firstElementChild.style.marginTop = '14px';
+    return true;
+  };
+  artIdx().then(m => {
+    put(m);
+    // карточку могут перерисовать (свежие данные, оценка) — кнопку возвращаем, пока открыт этот трек
+    const ob = new MutationObserver(() => { if (S.trkKey !== key || !bd.isConnected) return ob.disconnect(); if (!$('maGoArt')) put(m); });
+    ob.observe(bd, { childList: true, subtree: true });
+  });
 }
-// карточка трека, оценка, «Сейчас играет»
 const _maOpenTrack = openTrack;
-openTrack = function () { const r = _maOpenTrack.apply(this, arguments); artLinkify($('sheetBd')); return r; };
-if (typeof rateSheet === 'function') { const _maRate = rateSheet; rateSheet = function () { const r = _maRate.apply(this, arguments); artLinkify($('sheetBd')); return r; }; }
-const _maRenderNow = renderNow;
-renderNow = function () { const r = _maRenderNow.apply(this, arguments); artLinkify($('now')); return r; };
+openTrack = function (t, x) { const r = _maOpenTrack.apply(this, arguments); artTrackBtn(x && x.artist); return r; };
 // «Артисты» в ленте месяцев «Топа»
 const _maRenderMonths = renderMonths;
 renderMonths = function () {
@@ -1759,13 +1758,7 @@ function artPic(slug, withCover) {
   }
   return ART_PIC[k];
 }
-/** Первый артист из строки «A feat. B», у которого есть страница. */
-function artSlugOf(name, m) {
-  const w = m[maKey(name)]; if (w) return w;
-  const parts = String(name).split(ART_SPLIT).filter((_, i) => i % 2 === 0);
-  for (const p of parts) { const s = m[maKey(p)]; if (s) return s; }
-  return null;
-}
+function artSlugOf(name, m) { const L = artSlugsOf(name, m); return L.length ? L[0].s : null; }
 const maCssU = u => `url('${String(u).replace(/'/g, '%27')}')`;
 async function artDecorateTop() {
   const t = S.tops && S.tops[S.month], box = $('top'); if (!t || !t.list || !box) return;
