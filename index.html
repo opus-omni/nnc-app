@@ -447,6 +447,13 @@
 </style>
 
 
+<style id="cv-css">
+.cvr{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.cvr input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#8b5cf6}
+.cvr b{display:block;font-weight:600}
+.cvr .small{display:block;margin-top:3px}
+.cvm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px;background:rgba(255,184,77,.16);color:#ffb84d}
+</style>
 </head>
 <body>
 <div class="pattern" id="pattern"></div>
@@ -961,7 +968,7 @@ function renderTop(t) {
     <div class="list">${(t.id === 'cur' ? L : rest).map(x => {
       const md = x.place <= 3 ? `<div class="medal p${x.place}">${x.place}</div>` : `<div class="medal px">${x.place}</div>`;
       const rb = t.id === 'cur' && t.canVote && x.canVote ? `<button class="rate ${x.myVote ? 'done' : ''}" ${x.myVote ? `onclick="event.stopPropagation();rateSheet(${x.row})"` : ''}>${x.myVote ? fmt(avg(x.myVote)) + ' ' + ic('pencil') : 'Оценить'}</button>` : '';
-      return `<div class="it tap ${x.mine ? 'mine' : ''}" data-ti="${L.indexOf(x)}">${md}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>СО ${fmt(x.so)}</div>${rb}</div>`;
+      return `<div class="it tap ${x.mine ? 'mine' : ''}" data-ti="${L.indexOf(x)}">${md}<div class="t"><div class="a">${esc(x.artist)}</div><div class="b">${esc(x.title)}${x.cover ? '<span class="cvm">кавер</span>' : ''}</div></div><div class="r"><b>${x.pts == null ? '—' : x.pts}</b>СО ${fmt(x.so)}</div>${rb}</div>`;
     }).join('')}</div></div>`;
 }
 $('top').addEventListener('click', e => {
@@ -1386,6 +1393,7 @@ function renderAdd(done) {
     <div class="seg"><button data-mode="file" class="${S.addMode === 'file' ? 'on' : ''}">${ic('note')} Файл</button><button data-mode="link" class="${S.addMode === 'link' ? 'on' : ''}">${ic('link')} Ссылка</button></div>
     <div id="fSrc"></div>
     <label class="f" style="margin-top:12px"><span>Пара слов о треке (необязательно)</span><textarea class="in" id="fD" maxlength="600" placeholder="О чём трек, жанр, с кем записан"></textarea></label>
+    <label class="cvr"><input type="checkbox" id="fCv"><span><b>Это кавер</b><span class="small muted">Чужая песня в вашем исполнении. Оценим как обычно, но в ТОП-10 месяца кавер не попадает.</span></span></label>
     <div class="drop" id="cvDrop" style="border-color:var(--line)"><div class="ic">${ic('image')}</div><div style="flex:1;min-width:0"><div id="cvName">Обложка (необязательно)</div><div class="small muted">JPG или PNG — покажем её на стриме</div></div></div>
     <input type="file" id="cvIn" accept="image/jpeg,image/png,image/webp" hidden>
     <div class="prog" id="fProg"><i></i></div>
@@ -1447,7 +1455,7 @@ async function submit() {
   btn.disabled = true; btn.textContent = 'Загружаю…'; pr.style.display = 'block'; bar.style.width = '15%';
   let tick = setInterval(() => { const w = parseFloat(bar.style.width); if (w < 90) bar.style.width = (w + (90 - w) * 0.08) + '%'; }, 400);
   try {
-    const data = { artist, title, desc, link };
+    const data = { artist, title, desc, link, isCover: !!($('fCv') && $('fCv').checked) };
     if (S.addMode === 'file') data.file = { name: S.file.name, mime: S.file.type, b64: await b64(S.file) };
     if (S.cover) data.cover = { name: S.cover.name, mime: S.cover.type, b64: await b64(S.cover) };
     btn.textContent = 'Отправляю в очередь…';
@@ -1472,6 +1480,7 @@ function openEdit(t) {
     <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-em="keep" class="on">Оставить</button><button data-em="file">${ic('note')} Новый файл</button><button data-em="link">${ic('link')} Ссылка</button></div>
     <div id="eSrc"></div>
     <label class="f" style="margin-top:12px"><span>Пара слов о треке</span><textarea class="in" id="eD" maxlength="600">${esc(c.desc || '')}</textarea></label>
+    <label class="cvr"><input type="checkbox" id="eCvr"${/^\s*кавер\s*$/i.test(t.type || '') ? ' checked' : ''}><span><b>Это кавер</b><span class="small muted">Чужая песня в вашем исполнении. Оценим как обычно, но в ТОП-10 месяца кавер не попадает.</span></span></label>
     <div class="drop" id="eCv" style="border-color:var(--line)"><div class="ic">${ic('image')}</div><div style="flex:1;min-width:0"><div id="eCvName">Новая обложка (необязательно)</div><div class="small muted">JPG или PNG — заменит прежнюю на стриме</div></div></div>
     <input type="file" id="eCvIn" accept="image/jpeg,image/png,image/webp" hidden>
     <div class="prog" id="eProg"><i></i></div>
@@ -1506,7 +1515,7 @@ async function saveEdit() {
   btn.disabled = true; btn.textContent = 'Сохраняю…'; pr.style.display = 'block'; bar.style.width = '15%';
   const tick = setInterval(() => { const w = parseFloat(bar.style.width); if (w < 90) bar.style.width = (w + (90 - w) * 0.08) + '%'; }, 400);
   try {
-    const data = { row: e.t.row, title: e.t.rowTitle, artist, newTitle: title, desc, link };
+    const data = { row: e.t.row, title: e.t.rowTitle, artist, newTitle: title, desc, link, isCover: !!($('eCvr') && $('eCvr').checked) };
     if (e.mode === 'file') data.file = { name: e.file.name, mime: e.file.type, b64: await b64(e.file) };
     if (e.cover) data.cover = { name: e.cover.name, mime: e.cover.type, b64: await b64(e.cover) };
     const j = await api('edit', data);
