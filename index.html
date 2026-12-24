@@ -454,6 +454,39 @@
 .cvr .small{display:block;margin-top:3px}
 .cvm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px;background:rgba(255,184,77,.16);color:#ffb84d}
 </style>
+<style id="yr-css">
+  .yc{border-color:rgba(255,195,90,.55);background:linear-gradient(165deg,rgba(90,52,14,.5),rgba(26,10,56,.86) 55%)}
+  .yc h2{color:var(--gold);display:flex;align-items:center;gap:8px}
+  .yc .lead{font-size:14px;line-height:1.45;margin:-4px 0 12px}
+  .ycand{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid transparent;margin-top:6px;cursor:pointer}
+  .ycand.on{border-color:var(--gold);background:rgba(255,195,90,.12)}
+  .ycand .ck{width:24px;height:24px;flex:none;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .ycand.on .ck{background:var(--gold);border-color:var(--gold);color:#2a1200}
+  .ycand .ck .i{width:16px;height:16px}
+  .ycand .t{flex:1;min-width:0}
+  .ycand .t .b{font-size:15px;overflow-wrap:anywhere}
+  .ycand .t .a{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .ycand .m{font-size:11px;color:var(--muted);text-align:right;flex:none}
+  .ycand .pl{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line)}
+  .ycand .pl .i{width:16px;height:16px}
+  .ybar{position:sticky;bottom:84px;margin-top:12px}
+  .yvs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .yopt{border-radius:16px;padding:14px 12px;text-align:left;background:var(--panel2);border:2px solid var(--line);color:var(--text);font:inherit;display:flex;flex-direction:column;gap:4px;min-height:110px}
+  .yopt .k{font-family:'Russo One',sans-serif;font-size:26px;color:var(--accent-hi);line-height:1}
+  .yopt .b{font-size:16px;overflow-wrap:anywhere}
+  .yopt .a{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .yopt.on{border-color:var(--gold);background:rgba(255,195,90,.14);box-shadow:0 0 22px -6px rgba(255,195,90,.8)}
+  .yopt.on .k{color:var(--gold)}
+  .yopt.win{border-color:var(--gold)}
+  .yopt.lose{opacity:.45}
+  .ytimer{font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .yrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .yround{margin-top:12px}
+  .yround .h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ypair{font-size:13px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-top:4px;line-height:1.35}
+  .ypair .w{color:var(--gold)}
+  .ypair .l{color:var(--muted)}
+</style>
 </head>
 <body>
 <div class="pattern" id="pattern"></div>
@@ -464,7 +497,7 @@
   </header>
   <div id="banner"></div>
 
-  <section class="page on" id="p-now"><div id="now"><div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:80%;height:26px"></div><div class="skel"></div></div></div><div id="vote"></div><div id="next"></div><div id="stream"></div></section>
+  <section class="page on" id="p-now"><div id="year"></div><div id="now"><div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:80%;height:26px"></div><div class="skel"></div></div></div><div id="vote"></div><div id="next"></div><div id="stream"></div></section>
   <section class="page" id="p-queue"><div id="queue"></div></section>
   <section class="page" id="p-add"><div id="add"></div></section>
   <section class="page" id="p-top"><div class="srch" id="srch"><input class="in" id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Поиск по всем месяцам"><button id="sqx" aria-label="Очистить"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="months" id="months"></div><div id="top"></div><div id="sres"></div></section>
@@ -605,6 +638,7 @@ async function boot() {
     S.user = j.user; S.cfg = j.cfg || {}; S.months = j.months; S.queue = j.queue; S.points = j.points || null;
     renderBanner();
     applyNow(j.now);
+    if (j.year) applyYear(j.year); else loadYear();
     loadStream();
     const sh = new URLSearchParams(location.search).get('share');   // кнопка «Картинка для сторис» из уведомления бота
     if (sh) openShare({ code: sh });
@@ -613,6 +647,9 @@ async function boot() {
   }
   setInterval(() => { if (document.visibilityState === 'visible' && S.tab === 'now') refreshNow(); }, POLL_MS);
   setInterval(() => { if (document.visibilityState === 'visible' && S.tab === 'queue') loadQueue(true); }, POLL_MS * 2);
+  // «Трек года»: на стриме — часто (голосование идёт минуту), до стрима — редко
+  (function yPoll() { const y = S.year, fast = y && y.on && y.phase !== 'prep' && y.phase !== 'done';
+    setTimeout(() => { if (document.visibilityState === 'visible' && S.tab === 'now' && y && y.on) loadYear(); yPoll(); }, fast ? 3000 : 30000); })();
 }
 function renderBanner() {
   const u = S.user || {};
@@ -630,6 +667,109 @@ function renderBanner() {
   $('banner').innerHTML = t ? `<div class="banner">${t}${diag}</div>` : '';
 }
 const canAct = () => S.user && !S.user.none;
+
+/* ===== «Трек года»: выбор 16-го трека заранее, на стриме — «Трек 1 / Трек 2» ===== */
+let yearBusy = false;
+async function loadYear() {
+  if (yearBusy) return; yearBusy = true;
+  try { const j = await api('year'); applyYear(j.year); } catch (e) {} finally { yearBusy = false; }
+}
+function applyYear(y) {
+  S.year = y || { on:false };
+  // свой выбор, пока человек его меняет, не перетираем ответом сервера
+  if (y && y.phase === 'prep' && !S.yDirty) S.yPick = (y.my || []).slice();
+  renderYear();
+}
+function yTitle(y) { return `${ic('trophy')} Трек года ${y.year}`; }
+function renderYear() {
+  const y = S.year, box = $('year');
+  if (!box) return;
+  if (!y || !y.on) { box.innerHTML = ''; return; }
+  if (y.phase === 'prep') {
+    if (!y.fanOpen) { box.innerHTML = `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">16 лучших треков года сразятся в сетке на стриме 30 декабря. Скоро здесь откроется голосование за 16-го участника.</div></div>`; return; }
+    const pick = S.yPick || [], max = y.max || 3, cands = y.cands || [];
+    box.innerHTML = `<div class="card yc"><h2>${yTitle(y)} · выбор зрителей</h2>
+      <div class="lead">12 мест в сетке — у победителей месяцев, 3 — у треков, которые выбрали судьи. <b>16-й выбираете вы</b> — из 2-х и 3-х мест месяцев. Отметьте до ${max} ${plural(max, 'трека', 'треков', 'треков')}.</div>
+      ${cands.map(t => `<div class="ycand ${pick.indexOf(t.id) >= 0 ? 'on' : ''}" data-yc="${esc(t.id)}"><span class="ck">${pick.indexOf(t.id) >= 0 ? ic('check') : ''}</span>
+        <span class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></span><span class="m">${esc(t.month)}<br>${t.place} место</span>
+        ${t.s ? `<button class="pl" data-yl="${esc(t.id)}" aria-label="Послушать">${ic('play')}</button>` : ''}</div>`).join('')}
+      <div class="ybar"><button class="btn primary wide" data-ysave ${canAct() && S.yDirty ? '' : 'disabled'}>${S.yDirty ? `Сохранить выбор · ${pick.length} из ${max}` : (y.my || []).length ? `${ic('check')} Выбор сохранён — можно изменить` : `Выберите до ${max}`}</button></div>
+      ${canAct() ? '' : '<div class="small muted" style="margin-top:8px">Голосовать можно, если открыть приложение из бота.</div>'}</div>`;
+    return;
+  }
+  const T = id => (y.tracks || {})[id] || null;
+  if (y.phase === 'draw') { box.innerHTML = `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">Все 16 участников известны. Жеребьёвка и битвы — на стриме.</div></div>`; return; }
+  let h = '';
+  const c = y.cur;
+  if (c) {
+    const b = y.battles[c.i], A = T(b.a), B = T(b.b), voting = c.stage === 'vote', open = c.stage === 'reveal';
+    const opt = (k, t) => `<button class="yopt ${y.my === k ? 'on' : ''} ${open && b.win ? (b.win === k ? 'win' : 'lose') : ''}" ${voting && canAct() ? `data-yv="${k}"` : 'disabled'}>
+      <span class="k">${k === 'a' ? 1 : 2}</span><span class="b">${esc(t && t.title)}</span><span class="a">${esc(t && t.artist)}</span>${y.my === k ? `<span class="small" style="color:var(--gold)">${ic('check')} ваш голос</span>` : ''}</button>`;
+    h += `<div class="card yc"><div class="yrow"><h2 style="margin:0">${ic('trophy')} ${esc(b.round)}</h2>${voting ? '<span class="ytimer" id="yLeft"></span>' : ''}</div>
+      <div class="yvs">${opt('a', A)}${opt('b', B)}</div>
+      <div class="small muted" style="margin-top:10px">${voting ? (c.replay ? 'Ничья — переголосование зрителей. ' : '') + (canAct() ? 'Какой трек проходит дальше? До конца таймера можно передумать. Голос из приложения складывается с опросом Twitch.' : 'Голосовать можно, если открыть приложение из бота.')
+        : open ? (b.win ? `Дальше проходит <b style="color:var(--gold)">трек ${b.win === 'a' ? 1 : 2}</b>` : 'Ничья — сейчас будет переголосование') : c.play ? `Сейчас играет трек ${c.play === 'a' ? 1 : 2}. Голосование — после обоих треков.` : 'Слушаем оба трека, потом голосование.'}</div></div>`;
+  } else if (y.phase === 'done') {
+    const p1 = (y.places || []).find(p => p.place === 1), t = p1 && T(p1.id);
+    h += `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">Победитель: <b style="color:var(--gold)">${esc(t && t.artist)} — ${esc(t && t.title)}</b>. Вся сетка — в «Зале славы» во вкладке «Топ».</div></div>`;
+  } else h += `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">Идёт турнир. Когда начнётся голосование в битве, здесь появятся кнопки «Трек 1 / Трек 2».</div></div>`;
+  const groups = [['1/8 финала', [0,1,2,3,4,5,6,7]], ['Четвертьфинал', [8,9,10,11]], ['Полуфинал', [12,13]], ['Матч за 3-е место', [14]], ['Финал', [15]]];
+  const played = groups.map(([n, ix]) => [n, ix.filter(i => y.battles[i] && y.battles[i].win)]).filter(g => g[1].length);
+  if (played.length) h += `<div class="card"><h2>Сетка</h2>${played.map(([n, ix]) => `<div class="yround"><div class="h">${n}</div>${ix.map(i => { const b = y.battles[i];
+      return `<div class="ypair"><span class="w">${esc((T(b[b.win]) || {}).title)}</span> <span class="l">· ${esc((T(b[b.win === 'a' ? 'b' : 'a']) || {}).title)}</span></div>`; }).join('')}</div>`).join('')}</div>`;
+  box.innerHTML = h;
+  yTick();
+}
+function yTick() {
+  const e = $('yLeft'), c = S.year && S.year.cur; if (!e || !c) return;
+  const left = (c.voteEnd - (Date.now() + (S.skew || 0))) / 1000;
+  e.textContent = left > 0 ? Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') : 'подсчёт…';
+}
+setInterval(yTick, 500);
+$('year').addEventListener('click', async e => {
+  const y = S.year; if (!y) return;
+  const pl = e.target.closest('[data-yl]');
+  if (pl) { e.stopPropagation(); const t = (y.cands || []).find(x => x.id === pl.dataset.yl);
+    if (t) { haptic('light'); openTrack({ id: t.s, label: t.month }, t); } return; }
+  const c = e.target.closest('[data-yc]');
+  if (c) {
+    if (!canAct()) { toast('Голосовать можно, если открыть приложение из бота', true); return; }
+    const id = c.dataset.yc, p = S.yPick = (S.yPick || []).slice(), i = p.indexOf(id), max = y.max || 3;
+    if (i >= 0) p.splice(i, 1); else { if (p.length >= max) { toast('Можно выбрать не больше ' + max, true); haptic('err'); return; } p.push(id); }
+    S.yDirty = true; haptic('light'); renderYear(); return;
+  }
+  if (e.target.closest('[data-ysave]')) {
+    const b = e.target.closest('[data-ysave]'); b.disabled = true;
+    try { const j = await api('yfan', { ids:(S.yPick || []).join(',') }); S.yDirty = false; applyYear(j.year); toast('Выбор сохранён'); haptic('ok'); }
+    catch (err) { toast(err.message, true); b.disabled = false; }
+    return;
+  }
+  const v = e.target.closest('[data-yv]');
+  if (v) {
+    const k = v.dataset.yv; if (y.my === k) return;
+    y.my = k; renderYear(); haptic('medium');
+    try { const j = await api('yvote', { c:k }); applyYear(j.year); toast('Голос принят'); }
+    catch (err) { toast(err.message, true); loadYear(); }
+  }
+});
+
+// «Трек года»: ?mock&year=prep|soon|vote|play|done
+function mockYear(a, d) {
+  const sc = new URLSearchParams(location.search).get('year') || 'prep';
+  const Y = S.mockYear = S.mockYear || { my:[], vote:null };
+  if (a === 'yfan') Y.my = String(d.ids || '').split(',').filter(Boolean);
+  if (a === 'yvote') Y.vote = d.c;
+  const M = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const names = [['Искандер Суворов','Не каждый понедельник'],['AndYes','Дримкор'],['Flopperror','The Story of Sadness'],['2016','Мерзавчик'],['Whatever','Home is all about you demo'],['Slasty','id777'],['svdturn, CRYZA','Душа'],['PORT','Застывший космос']];
+  if (sc === 'prep' || sc === 'soon') return { on:true, year:2026, phase:'prep', fanOpen: sc === 'prep', max:3, my:Y.my,
+    cands: names.map((n, i) => ({ id:(i + 1) + '_' + (2 + i % 2), month:M[i], place:2 + i % 2, artist:n[0], title:n[1], s:'11.26о', pts:220 + i })) };
+  const tracks = {}; names.forEach((n, i) => { tracks['t' + i] = { id:'t' + i, artist:n[0], title:n[1], label:'Победитель: ' + M[i] }; });
+  const battles = Array.from({ length:16 }, (_, i) => ({ i, round: i < 8 ? '1/8 финала' : i < 12 ? 'Четвертьфинал' : i < 14 ? 'Полуфинал' : i === 14 ? 'Матч за 3-е место' : 'Финал', a:null, b:null, win:null }));
+  [[0,'t0','t1','a'],[1,'t2','t3','b'],[2,'t4','t5','a'],[3,'t6','t7',null]].forEach(([i, a2, b2, w]) => Object.assign(battles[i], { a:a2, b:b2, win:w }));
+  if (sc === 'done') { battles[15] = Object.assign(battles[15], { a:'t0', b:'t3', win:'a' }); return { on:true, year:2026, phase:'done', tracks, battles, places:[{ place:1, id:'t0' }] }; }
+  return { on:true, year:2026, phase:'bracket', tracks, battles, my:Y.vote,
+    cur:{ i:3, stage: sc === 'play' ? 'play' : 'vote', play: sc === 'play' ? 'a' : null, voteEnd:(S.mockVoteEnd = S.mockVoteEnd || Date.now() + 60000) } };
+}
 
 /* ===== «Сейчас» ===== */
 let nowBusy = false;
@@ -1608,6 +1748,7 @@ function mockApi(a, d) {
 const YRS = [{ year:2025, fan:5, list:[["Ангел", "Bruised", "https://www.youtube.com/live/iZDBeB4zWhk?si=7gz4wM4AtS3OVnrD&t=3921"], ["Искандер Суворов", "Не каждый понедельник", "https://t.me/c/2531257887/1119"], ["AndYes", "Дримкор", "https://t.me/c/2531257887/2315"], ["paromatic", "monolog17", "https://youtu.be/YDDBbrpVYbM?si=-CS0SX3IVo3Awcya&t=10967"], ["Extetti, Axxolotl", "что меня не убивает", "https://music.yandex.ru/track/140566076?utm_source=web&utm_medium=copy_link"], ["HOTEL FANTOME", "HOTSPOT", "https://music.yandex.ru/track/97257567?utm_source=web&utm_medium=copy_link"], ["UMGV records", "Знак", "https://www.youtube.com/live/pZer4Daz53M?si=aKkRuZFE2fKFbFjt&t=3895"], ["Whatever", "Heaven is the hell", "https://www.youtube.com/watch?v=AlatsMRfenc&list=RDAlatsMRfenc&start_radio=1"], ["Axxolotl, Andrew Lost", "Clockwork", "https://music.yandex.ru/album/29065763?utm_source=web&utm_medium=copy_link"], ["Axxolotl, ren9", "Diffusion", "https://www.youtube.com/live/wzxmg9HInGQ?si=c_owGyHD4HsB3XfI&t=6907"], ["Dubsane", "Ну и что", "https://music.yandex.ru/album/37080827/track/140233053"], ["Nebraska, ВЫДРА", "Рот Анимешницы", "https://music.yandex.ru/album/33648871/track/132039345?utm_source=web&utm_medium=copy_link"], ["paromatic", "59", "https://t.me/c/2531257887/106"], ["setinai, kourumy", "сгораю", "https://www.youtube.com/live/saoGl4wUspk?si=e8ii3ypTqp5diQqe&t=6256"], ["Symbol Cult", "Haze", "https://music.yandex.ru/album/37786754"], ["Искандер Суворов", "Superposition", "https://www.youtube.com/live/ENKcFbHzVs0?si=-H-T3lFq5oLFPxyl&t=7258"]].map((x, i) => ({ place:i + 1, artist:x[0], title:x[1], link:x[2] })) }];
     return wait({ fame:{ months:M, artists:A, years:YRS } });
   }
+  if (a === 'year' || a === 'yfan' || a === 'yvote') return wait({ year: mockYear(a, d) });
   if (a === 'track') return wait({ track:{ type:'Бот ТГ', cover:'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#8b45ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="120" fill="#140629"/><circle cx="200" cy="200" r="30" fill="#ffc35a"/></svg>'), media:{ kind:'audio', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
     judges:[{ name:'Саша', scores:[10,9,10,9,8] }, { name:'Влада', scores:[9,10,9,9,10] }, { name:'Игорь', scores:[10,10,9,8,9] }, { name:'Зрители', viewers:true, scores:[9.2,8.8,9.4,9,9.6] }] } });
   if (a === 'vote') {
