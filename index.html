@@ -469,6 +469,17 @@
   .ycand .m{font-size:11px;color:var(--muted);text-align:right;flex:none}
   .ycand .pl{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line)}
   .ycand .pl .i{width:16px;height:16px}
+  .yc .yfan{position:relative;margin:2px 0 16px;padding:16px 14px;border-radius:18px;cursor:pointer;border:2px solid var(--gold);background:linear-gradient(135deg,rgba(255,195,90,.28),rgba(139,92,246,.3));box-shadow:0 0 26px -8px rgba(255,195,90,.85);display:flex;align-items:center;gap:12px}
+  .yfan .t{flex:1;min-width:0}
+  .yfan .k{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .yfan .k .i{width:16px;height:16px}
+  .yfan .b{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+  .yfan .a{font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+  .yfan .s{font-size:12px;color:var(--muted);margin-top:6px}
+  .yfan .pl{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:#2a1200;border:0}
+  .yfan .pl .i{width:20px;height:20px}
+  .yc .ygrp{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:16px 0 4px}
+  .yc .ycand .m{max-width:92px}
   .ybar{margin-top:12px}
   @supports (overflow:clip){ .card.yc{overflow:clip} .ybar.ybar-fl{position:sticky;z-index:2;bottom:calc(100px + var(--safe-b))} }
   .yvs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -682,6 +693,29 @@ function applyYear(y) {
   renderYear();
 }
 function yTitle(y) { return `${ic('trophy')} Трек года ${y.year}`; }
+/** Все 16 участников до жеребьёвки: выбор зрителей — отдельной карточкой, ниже выбор судей и победители месяцев. */
+function yMembers(y) {
+  const all = Object.keys(y.tracks || {}).map(k => y.tracks[k]), by = f => all.filter(f);
+  const fan = by(t => t.src === 'fan'), jury = by(t => /^j:/.test(t.src || '')), win = by(t => t.src === 'win');
+  const ord = t => parseInt(t.id, 10) || 0;
+  win.sort((a, b) => ord(a) - ord(b));
+  const row = (t, m) => `<div class="ycand" data-ym="${esc(t.id)}"><span class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></span><span class="m">${esc(m)}</span><button class="pl" aria-label="Послушать">${ic('play')}</button></div>`;
+  return `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">${all.length === 16 ? 'Все 16 участников известны. ' : ''}Жеребьёвка и битвы — на стриме.</div>
+    ${fan.map(t => `<div class="yfan" data-ym="${esc(t.id)}"><span class="t"><div class="k">${ic('star')} Выбор зрителей</div><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div><div class="s">${esc(t.month)} · ${t.place} место</div></span><button class="pl" aria-label="Послушать">${ic('play')}</button></div>`).join('')}
+    ${jury.length ? `<div class="ygrp">Выбор судей</div>${jury.map(t => row(t, String(t.src).slice(2))).join('')}` : ''}
+    ${win.length ? `<div class="ygrp">Победители месяцев</div>${win.map(t => row(t, t.month)).join('')}` : ''}</div>`;
+}
+/** Карточка участника с плеером и оценками: трек ищем в итогах его месяца. */
+async function yOpenMember(t, y) {
+  const label = t.month + ' ' + y.year, m = (S.months || []).find(x => x.label === label);
+  if (!m) { toast('Не нашёл итоги месяца', true); return; }
+  try {
+    const top = S.tops[m.id] || (S.tops[m.id] = (await api('top', { m: m.id })).top), L = top.list || [];
+    // имя могли поправить для стрима — тогда узнаём трек по месту
+    const x = L.find(z => z.title === t.title && z.artist === t.artist) || L.find(z => z.place === t.place);
+    if (x) openTrack({ id: m.id, label }, x); else toast('Трек не найден в итогах месяца', true);
+  } catch (e) { toast(e.message, true); }
+}
 function renderYear() {
   const y = S.year, box = $('year');
   if (!box) return;
@@ -699,7 +733,7 @@ function renderYear() {
     return;
   }
   const T = id => (y.tracks || {})[id] || null;
-  if (y.phase === 'draw') { box.innerHTML = `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">Все 16 участников известны. Жеребьёвка и битвы — на стриме.</div></div>`; return; }
+  if (y.phase === 'draw') { box.innerHTML = yMembers(y); return; }
   let h = '';
   const c = y.cur;
   if (c) {
@@ -729,6 +763,8 @@ function yTick() {
 setInterval(yTick, 500);
 $('year').addEventListener('click', async e => {
   const y = S.year; if (!y) return;
+  const ym = e.target.closest('[data-ym]');
+  if (ym) { const t = (y.tracks || {})[ym.dataset.ym]; if (t) { haptic('light'); yOpenMember(t, y); } return; }
   const pl = e.target.closest('[data-yl]');
   if (pl) { e.stopPropagation(); const t = (y.cands || []).find(x => x.id === pl.dataset.yl);
     if (t) { haptic('light'); openTrack({ id: t.s, label: t.month }, t); } return; }
@@ -764,6 +800,9 @@ function mockYear(a, d) {
   const names = [['Искандер Суворов','Не каждый понедельник'],['AndYes','Дримкор'],['Flopperror','The Story of Sadness'],['2016','Мерзавчик'],['Whatever','Home is all about you demo'],['Slasty','id777'],['svdturn, CRYZA','Душа'],['PORT','Застывший космос']];
   if (sc === 'prep' || sc === 'soon') return { on:true, year:2026, phase:'prep', fanOpen: sc === 'prep', max:3, my:Y.my,
     cands: names.map((n, i) => ({ id:(i + 1) + '_' + (2 + i % 2), month:M[i], place:2 + i % 2, artist:n[0], title:n[1], s:'11.26о', pts:220 + i })) };
+  if (sc === 'draw') { const T = {}; const add = (id, n, m, src, place) => { T[id] = { id, artist:n[0], title:n[1], src, month:m, place }; };
+    M.forEach((m, i) => add((i + 1) + '_w', names[i % 8], m, 'win', 1)); ['Саша','Влада','Игорь'].forEach((j, i) => add((i + 2) + '_j', i ? names[i] : ['Penny Swrote, Rari Kane, Даня Кузнецов, Triplexshawty','ЛЛ'], M[i + 1], 'j:' + j, 2));
+    add('7_f', ['Axxolotl','Losing Control'], 'Июль', 'fan', 3); return { on:true, year:2026, phase:'draw', tracks:T, battles:[], places:[] }; }
   const tracks = {}; names.forEach((n, i) => { tracks['t' + i] = { id:'t' + i, artist:n[0], title:n[1], label:'Победитель: ' + M[i] }; });
   const battles = Array.from({ length:16 }, (_, i) => ({ i, round: i < 8 ? '1/8 финала' : i < 12 ? 'Четвертьфинал' : i < 14 ? 'Полуфинал' : i === 14 ? 'Матч за 3-е место' : 'Финал', a:null, b:null, win:null }));
   [[0,'t0','t1','a'],[1,'t2','t3','b'],[2,'t4','t5','a'],[3,'t6','t7',null]].forEach(([i, a2, b2, w]) => Object.assign(battles[i], { a:a2, b:b2, win:w }));
