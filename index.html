@@ -743,7 +743,7 @@ function renderYear() {
     h += `<div class="card yc"><div class="yrow"><h2 style="margin:0">${ic('trophy')} ${esc(b.round)}</h2>${voting ? '<span class="ytimer" id="yLeft"></span>' : ''}</div>
       <div class="yvs">${opt('a', A)}${opt('b', B)}</div>
       <div class="small muted" style="margin-top:10px">${voting ? (c.replay ? 'Ничья — переголосование зрителей. ' : '') + (canAct() ? 'Какой трек проходит дальше? До конца таймера можно передумать. Голос из приложения складывается с опросом Twitch.' : 'Голосовать можно, если открыть приложение из бота.')
-        : open ? (b.win ? `Дальше проходит <b style="color:var(--gold)">трек ${b.win === 'a' ? 1 : 2}</b>` : 'Ничья — сейчас будет переголосование') : c.play ? `Сейчас играет трек ${c.play === 'a' ? 1 : 2}. Голосование — после обоих треков.` : 'Слушаем оба трека, потом голосование.'}</div></div>`;
+        : open ? (b.win ? `Дальше проходит <b style="color:var(--gold)">трек ${b.win === 'a' ? 1 : 2}</b>` : 'Ничья — сейчас будет переголосование') : c.stage === 'count' ? '<b style="color:var(--gold)">Вскрываем голоса…</b> Результат — на стриме, здесь он появится чуть позже.' : c.play ? `Сейчас играет трек ${c.play === 'a' ? 1 : 2}. Голосование — после обоих треков.` : 'Слушаем оба трека, потом голосование.'}</div></div>`;
   } else if (y.phase === 'done') {
     const p1 = (y.places || []).find(p => p.place === 1), t = p1 && T(p1.id);
     h += `<div class="card yc"><h2>${yTitle(y)}</h2><div class="lead">Победитель: <b style="color:var(--gold)">${esc(t && t.artist)} — ${esc(t && t.title)}</b>. Вся сетка — в «Зале славы» во вкладке «Топ».</div></div>`;
