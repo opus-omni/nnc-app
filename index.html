@@ -1417,7 +1417,7 @@ function yearCard() {
   return `<div class="card yr"><div class="yr-h">${ic('trophy')}<h2>Трек года</h2>${Y.length > 1 ? `<div class="yr-tabs">${Y.map(x => `<button data-fyr="${x.year}" class="${x === y ? 'on' : ''}">${x.year}</button>`).join('')}</div>` : `<span class="small muted">${y.year}</span>`}</div>
     <div class="ypod">${pc(L[1], 2)}${pc(L[0], 1)}${pc(L[2], 3)}</div>
     ${fan ? `<div class="fan" data-fyl="${y.year}:${fan.place}">🏆 <span>Приз зрительских симпатий — <b>${esc(fan.artist)} — ${esc(fan.title)}</b></span></div>` : ''}
-    ${open ? rest.map(t => `<div class="fxr" data-fyl="${y.year}:${t.place}"><span class="nm">${t.place}</span><div class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>${y.fan === t.place ? '<span title="Приз зрительских симпатий">🏆</span>' : ''}${ic('ext')}</div>`).join('')
+    ${open ? rest.map(t => `<div class="fxr" data-fyl="${y.year}:${t.place}"><span class="nm">${t.place}</span><div class="t"><div class="b">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>${y.fan === t.place ? '<span title="Приз зрительских симпатий">🏆</span>' : ''}${ic('play')}</div>`).join('')
       : rest.length ? `<button class="btn wide" style="margin-top:6px" data-fyall="1">Все места · ${L.length}</button>` : ''}</div>`;
 }
 function fameClick(e) {
@@ -1428,7 +1428,12 @@ function fameClick(e) {
   if ((el = e.target.closest('[data-fyr]'))) { S.fameYear = +el.dataset.fyr; haptic('light'); renderFame(); return; }
   if ((el = e.target.closest('[data-fyl]'))) {
     const [yy, pl] = el.dataset.fyl.split(':').map(Number), y = (F.years || []).find(x => x.year === yy), t = y && y.list[pl - 1];
-    if (t && t.link) { haptic('light'); openLink(t.link); } return;
+    if (!t) return;
+    haptic('light');
+    const r = t.ref;
+    if (r) openTrack({ id: r.mid, label: r.month, y: yy, yp: pl }, { artist: r.artist, title: r.title, place: r.place, pts: r.pts, so: r.so, ns: r.ns, ya: t.artist, yt: t.title });
+    else if (t.link) openLink(t.link);
+    return;
   }
   if ((el = e.target.closest('[data-fgo]'))) { haptic('light'); S.month = el.dataset.fgo; renderMonths(); loadTop(S.month); window.scrollTo(0, 0); return; }
   if ((el = e.target.closest('[data-fat]'))) {
@@ -1448,20 +1453,20 @@ const tm = s => !isFinite(s) ? '—' : Math.floor(s / 60) + ':' + String(Math.fl
 const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 S.trk = {};
 async function openTrack(t, x) {
-  const key = t.id + '|' + (t.id === 'cur' ? x.row + '|' : '') + x.artist + '|' + x.title;
+  const key = (t.y ? 'y' + t.y + '|' : '') + t.id + '|' + (t.id === 'cur' ? x.row + '|' : '') + x.artist + '|' + x.title;
   S.trkKey = key;
-  const head = `<div class="hd"><div style="min-width:0"><div class="artist">${esc(x.artist)}</div><div class="title" style="font-size:21px">${esc(x.title)}</div></div><button class="x" onclick="closeSheet()">${ic('x')}</button></div>
+  const head = `<div class="hd"><div style="min-width:0"><div class="artist">${esc(x.ya || x.artist)}</div><div class="title" style="font-size:21px">${esc(x.yt || x.title)}</div>${t.y ? `<div class="small" style="color:var(--gold);margin-top:4px">${ic('trophy')} Трек года ${t.y} · ${t.yp} место</div>` : ''}</div><button class="x" onclick="closeSheet()">${ic('x')}</button></div>
     <div class="tkv"><div class="medal ${x.place <= 3 ? 'p' + x.place : 'px'}">${x.place}</div><div><small>Баллы</small><b>${x.pts == null ? '—' : x.pts}</b></div><div><small>Средняя</small><b>${fmt(x.so)}</b></div><div><small>Месяц</small><b style="font-size:13px">${esc(t.label)}</b></div></div>`;
   openSheet('<div class="tkbg" id="tkbg"></div>' + head + `<div id="tkBody">${S.trk[key] ? '' : '<div class="skel" style="height:54px;margin-top:14px"></div><div class="skel" style="height:120px"></div>'}</div>`);
   try {
-    const d = S.trk[key] || (await api('track', t.id === 'cur' ? { m:'cur', row:x.row, title:x.title } : { m:t.id, artist:x.artist, title:x.title })).track;
+    const d = S.trk[key] || (await api('track', t.id === 'cur' ? { m:'cur', row:x.row, title:x.title } : Object.assign({ m:t.id, artist:x.artist, title:x.title }, t.y ? { y:t.y, yp:t.yp } : {}))).track;
     S.trk[key] = d;
     if (S.trkKey !== key || !$('tkBody')) return;
     S.shareArg = t.id === 'cur' ? { m:'cur', row:x.row, title:x.title, artist:x.artist } : { m:t.id, artist:x.artist, title:x.title };
     const rate = t.id === 'cur' && t.canVote && x.canVote;
     S.trkX = rate ? x : null;
     $('tkBody').innerHTML = trackPlayer(d.media) + (rate ? '<div id="tkPts"></div>' : '') + trackScores(d.judges) +
-      (typeof x.pts === 'number' ? '<button class="btn wide" style="margin-top:14px" onclick="openShare(S.shareArg)">' + ic('image') + ' Картинка для сторис</button>' : '') +
+      (typeof x.pts === 'number' && !x.ns ? '<button class="btn wide" style="margin-top:14px" onclick="openShare(S.shareArg)">' + ic('image') + ' Картинка для сторис</button>' : '') +
       (rate ? `<button class="btn primary wide" id="tkRate" style="margin-top:14px" onclick="rateSheet(${x.row})">${x.myVote ? 'Изменить мою оценку · ' + fmt(avg(x.myVote)) : 'Оценить трек'}</button>` : '');
     bindPlayer(d.media, rate ? x.row : '');
     trkPts();
@@ -1477,7 +1482,7 @@ function trackPlayer(m) {
   if (m.kind === 'audio') return `<div class="aplayer"><button class="play" id="apBtn">${ICON_PLAY}</button><div class="pmid"><div class="aprog" id="apProg"><i id="apPos"></i></div>
     <div class="ptime"><span id="apCur">0:00</span><span id="apDur">—</span></div></div></div>`;
   if (m.kind === 'frame') return `<div class="frame"><iframe src="${esc(m.src)}" height="${m.h || 166}" allow="autoplay; encrypted-media" loading="lazy"></iframe></div>`;
-  if (m.kind === 'link') { S.trkLink = m.open; return `<button class="btn wide" style="margin-top:14px" onclick="openLink(S.trkLink)">${ic('play')} Слушать по ссылке</button>`; }
+  if (m.kind === 'link') { S.trkLink = m.open; return `<button class="btn wide" style="margin-top:14px" onclick="openLink(S.trkLink)">${ic('play')} ${/youtu/.test(m.open) ? 'Слушать на YouTube' : /t\.me\//.test(m.open) ? 'Слушать в Telegram' : 'Слушать по ссылке'}</button>`; }
   return '<div class="small muted" style="margin-top:14px">Ссылки на трек нет</div>';
 }
 // файлы с Google Диска браузер напрямую не получит (Диск отвечает 403 чужим сайтам) — берём через сервер, держим 3 последних
